@@ -15,6 +15,12 @@ A self-hosted, desktop-first payroll and attendance platform for small and mid-s
 
 ---
 
+## About
+
+PayrollHQ is a self-hosted, desktop-first payroll and attendance platform built for small and mid-sized businesses. It runs locally on your machine as an Electron app, keeps data in Supabase, and handles employee onboarding, attendance tracking, loans & advances, statutory deductions (PF / ESI / PT), payslip generation, and biometric device sync — without relying on a public cloud payroll service.
+
+---
+
 ## Table of Contents
 
 - [Features](#features)
