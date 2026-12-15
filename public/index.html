@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayrollHQ - Attendance & Compliance Portal</title>
+  <meta name="description" content="Premium Employee Attendance & Payroll Management System. Track attendance, manage loans, and generate payroll reports.">
+  <meta name="keywords" content="payroll, attendance, employee management, salary">
+  
+  <!-- Font and Icon styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <link rel="icon" type="image/png" sizes="256x256" href="icon.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="icon.png">
+  <link rel="shortcut icon" href="icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <script>try{if(window.Capacitor){document.location.href='employee.html'}}catch(e){}</script>
+  
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <i data-lucide="wallet" class="logo-icon"></i>
+          <span>PayrollHQ</span>
+        </div>
+        <div id="connection-badge" class="connection-badge online">
+          <span class="badge-dot"></span>
+          <span class="badge-text">Server Connected</span>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li><a href="#" class="nav-link active" data-target="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+          <li><a href="#" class="nav-link" data-target="employees"><i data-lucide="users"></i><span>Employees</span></a></li>
+          <li><a href="#" class="nav-link" data-target="attendance"><i data-lucide="calendar-check"></i><span>Attendance</span></a></li>
+          <li><a href="#" class="nav-link" data-target="loans"><i data-lucide="landmark"></i><span>Loans & Advances</span></a></li>
+          <li><a href="#" class="nav-link" data-target="payroll"><i data-lucide="banknote"></i><span>Payroll</span></a></li>
+          <li><a href="#" class="nav-link" data-target="reports"><i data-lucide="file-bar-chart"></i><span>Compliance & Challans</span></a></li>
+          <li><a href="#" class="nav-link" data-target="payslips"><i data-lucide="receipt"></i><span>Payslip Portal</span></a></li>
+          <li><a href="#" class="nav-link" data-target="settings"><i data-lucide="settings"></i><span>Settings</span></a></li>
+        </ul>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="current-user">
+          <div class="user-avatar">AD</div>
+          <div class="user-info">
+            <span class="user-name">Administrator</span>
+            <span class="user-role">HR & Payroll Portal</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    
+    <!-- Main Content Area -->
+    <main class="app-main">
+      
+      <!-- Top Navbar -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1 id="page-title">Dashboard</h1>
+        </div>
+        
+        <div class="header-right">
+          <!-- Live Clock widget -->
+          <div class="live-clock-widget">
+            <i data-lucide="clock"></i>
+            <div class="clock-display">
+              <span id="live-time">00:00:00 AM</span>
+              <span id="live-date">Tuesday, 26 May 2026</span>
+            </div>
+          </div>
+          
+          <!-- Mini Quick Punch Panel -->
+          <div class="quick-punch-panel">
+            <select id="quick-punch-emp" class="form-input mini">
+              <option value="">Quick Punch...</option>
+            </select>
+            <button id="quick-punch-in" class="btn btn-emerald btn-xs">IN</button>
+            <button id="quick-punch-out" class="btn btn-rose btn-xs">OUT</button>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Content Sheets -->
+      <div class="content-wrapper">
+        
+        <!-- DASHBOARD TAB -->
+        <section id="dashboard" class="content-tab active">
+          <div class="dashboard-grid">
+            
+            <!-- Welcome Banner -->
+            <div class="welcome-card card glass">
+              <div class="welcome-text">
+                <h2>Welcome Back, Administrator</h2>
+                <p>PayrollHQ operations are online. Track shifts, process compliance reports, and issue advances seamlessly.</p>
+              </div>
+              <div class="welcome-decor">
+                <i data-lucide="shield-check" class="decor-icon"></i>
+              </div>
+            </div>
+            
+            <!-- Mini stats row -->
+            <div class="stats-row">
+              <div class="stat-card card glass">
+                <div class="stat-icon bg-violet"><i data-lucide="users"></i></div>
+                <div class="stat-data">
+                  <span class="stat-label">Total Employees</span>
+                  <h3 id="stat-total-emp">0</h3>
+                </div>
+              </div>
+              <div class="stat-card card glass">
+                <div class="stat-icon bg-emerald"><i data-lucide="check-circle2"></i></div>
+                <div class="stat-data">
+                  <span class="stat-label">Active Punches Today</span>
+                  <h3 id="stat-active-punches">0</h3>
+                </div>
+              </div>
+              <div class="stat-card card glass">
+                <div class="stat-icon bg-cyan"><i data-lucide="banknote"></i></div>
+                <div class="stat-data">
+                  <span class="stat-label">Est. Payroll Cost (May)</span>
+                  <h3 id="stat-payroll-cost">₹0</h3>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Dashboard Columns -->
+            <div class="dashboard-cols">
+              
+              <!-- Left Column: Operations -->
+              <div class="dashboard-col col-7">
+                <div class="card glass shadow-sm">
+                  <div class="card-header justify-between">
+                    <h4>Today's Attendance Feed</h4>
+                    <span class="badge badge-indigo" id="today-date-badge">May 26, 2026</span>
+                  </div>
+                  <div class="card-body px-0">
+                    <div class="today-attendance-list" id="today-attendance-feed">
+                      <div class="empty-state py-4 text-center">
+                        <i data-lucide="alert-circle" class="text-muted"></i>
+                        <p class="mt-2 text-muted">No attendance logs found for today.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Right Column: Compliance and Quick Actions -->
+              <div class="dashboard-col col-5">
+                <!-- Quick Shift Configuration Snapshot -->
+                <div class="card glass">
+                  <div class="card-header">
+                    <h4>Attendance Logic Rules</h4>
+                  </div>
+                  <div class="card-body py-2">
+                    <ul class="rule-snapshots">
+                      <li>
+                        <span class="rule-title">Standard Work Shift</span>
+                        <span class="rule-value" id="snap-shift">09:00 AM - 05:30 PM</span>
+                      </li>
+                      <li>
+                        <span class="rule-title">Grace In-Time Period</span>
+                        <span class="rule-value" id="snap-grace">15 Minutes</span>
+                      </li>
+                      <li>
+                        <span class="rule-title" id="snap-late-title">Late Arrival Rule</span>
+                        <span class="rule-value" id="snap-late-ded">≥ 30 min = 50% Hourly Wage Deducted</span>
+                      </li>
+                      <li>
+                        <span class="rule-title" id="snap-early-title">Early Departure Rule</span>
+                        <span class="rule-value" id="snap-early-ded">≥ 30 min = 50% Hourly Wage Deducted</span>
+                      </li>
+                      <li>
+                        <span class="rule-title">Weekly Day Off</span>
+                        <span class="rule-value text-indigo" id="snap-weekly-off">Thursday</span>
+                      </li>
+                      <li>
+                        <span class="rule-title" id="snap-bonus-title">Attendance Bonus</span>
+                        <span class="rule-value text-emerald font-semibold" id="snap-bonus-value">₹2,000</span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              
+            </div>
+            
+          </div>
+        </section>
+        
+        <!-- EMPLOYEES TAB -->
+        <section id="employees" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>Employee Directory</h3>
+              <p>Manage basic details, structured salary config, PF/ESI compliance, and bank registers.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-add-employee">
+              <i data-lucide="user-plus"></i> Add Employee
+            </button>
+          </div>
+          
+          <div class="filters-card card glass mb-4">
+            <div class="filters-grid">
+              <div class="filter-box flex-grow">
+                <i data-lucide="search" class="filter-icon"></i>
+                <input type="text" id="search-emp" placeholder="Search by name, code, designation..." class="form-input has-icon">
+              </div>
+              <div class="filter-box">
+                <select id="filter-dept" class="form-input">
+                  <option value="">All Departments</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="Operations">Operations</option>
+                  <option value="Finance">Finance</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card glass py-0 overflow-x">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee Code</th>
+                  <th>Name</th>
+                  <th>Designation / Dept</th>
+                  <th>Basic Salary</th>
+                  <th>PF/ESI Eligibility</th>
+                  <th>Bank Info</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employees-table-body">
+                <!-- Seeding table -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+        
+        <!-- ATTENDANCE TAB -->
+        <section id="attendance" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>Attendance Portal</h3>
+              <p>View daily status, add manual punch logs, or import attendance sheets from hardware systems.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-outline" id="btn-manual-punch">
+                <i data-lucide="plus-circle"></i> Manual Log
+              </button>
+              <button class="btn btn-indigo" id="btn-import-sheet">
+                <i data-lucide="file-up"></i> Import Logs
+              </button>
+            </div>
+          </div>
+          
+          <div class="card glass mb-4 p-4 flex flex-row align-center justify-between" style="gap: 16px;">
+            <div class="flex align-center" style="gap: 12px;">
+              <label class="form-label mb-0" style="white-space: nowrap; font-weight: 600;">Global Report Month:</label>
+              <input type="month" id="global-month-picker" class="form-input mini" style="width: auto; font-weight: 600;">
+            </div>
+            <button class="btn btn-emerald" id="btn-global-emp-report">
+              <i data-lucide="file-text"></i> Employee Attendance Report
+            </button>
+          </div>
+          
+          <!-- Attendance Status Grid -->
+          <div class="section-title mb-3">
+            <h4>Today's Employee Status Cards</h4>
+            <span class="text-muted small">Click any employee card to view their complete monthly attendance calendar</span>
+          </div>
+          
+          <div class="employee-cards-grid id-cards" id="attendance-status-cards">
+            <!-- Dynamic Cards -->
+          </div>
+        </section>
+        
+        <!-- LOANS & ADVANCES TAB -->
+        <section id="loans" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>Advances & Loans Ledger</h3>
+              <p>Click any employee to manage advances. Issue new loans or record repayments.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-issue-loan">
+              <i data-lucide="landmark"></i> Issue Advance
+            </button>
+          </div>
+          
+          <div class="card glass py-0 overflow-x">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Loan ID</th>
+                  <th>Total Given</th>
+                  <th>Total Recovered</th>
+                  <th>Outstanding</th>
+                  <th>Status</th>
+                  <th>Last Activity</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="loans-table-body">
+                <!-- Dynamic Loans -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+        
+        <!-- PAYROLL TAB -->
+        <section id="payroll" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>Automated Payroll Calculator</h3>
+              <p>Run calculations with automated late penalty hours, OT, and statutory deductions.</p>
+            </div>
+            <div class="payroll-selector-panel">
+              <select id="payroll-month" class="form-input"></select>
+            </div>
+          </div>
+          
+          
+          <div class="card glass py-0 overflow-x">
+            <table class="data-table small-text">
+              <thead>
+                  <tr>
+                      <th>Emp Code</th>
+                      <th>Name</th>
+                      <th>Basic Salary</th>
+                      <th>Gross Earnings</th>
+                      <th>Late/Early Penalty</th>
+                      <th>PF (Emp)</th>
+                      <th>ESI (Emp)</th>
+                      <th>PT State</th>
+                      <th>Att. Bonus</th>
+                      <th>Outstanding</th>
+                      <th>Net Payable</th>
+                      <th>Paid Toggle</th>
+                      <th>Paid Status</th>
+                    </tr>
+              </thead>
+              <tbody id="payroll-table-body">
+                  <tr>
+                    <td colspan="13" class="text-center py-4 text-muted">
+                      <i data-lucide="info" class="vertical-middle mr-1" style="width: 16px; height: 16px;"></i>
+                      Select a month above to auto-compute payroll.
+                    </td>
+                  </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        
+        <!-- COMPLIANCE & CHALLANS TAB -->
+        <section id="reports" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>Statutory Compliance & Challans</h3>
+              <p>Verify monthly PF, ESI corporate contributions, and state-wise Professional Tax reports.</p>
+            </div>
+            <div class="payroll-selector-panel">
+              <select id="reports-month" class="form-input">
+                <option value="2026-05">May 2026</option>
+                <option value="2026-04">April 2026</option>
+                <option value="2026-03">March 2026</option>
+              </select>
+              <button class="btn btn-outline" id="btn-print-report">
+                <i data-lucide="printer"></i> Print Statement
+              </button>
+            </div>
+          </div>
+          
+          <div class="reports-grid print-container">
+            <!-- PF Challan -->
+            <div class="card glass">
+              <div class="card-header justify-between border-violet flex-row">
+                <h4>EPF Unified Challan Summary</h4>
+                <span class="badge badge-indigo">Form 12A Equivalent</span>
+              </div>
+              <div class="card-body">
+                <div class="challan-table-wrapper">
+                  <table class="simple-info-table mb-4">
+                    <tr><td><strong>PF Base Limit Wage</strong></td><td id="pf-base-wage">₹0</td></tr>
+                    <tr><td><strong id="pf-emp-label">Employee EPF Share (12%)</strong></td><td id="pf-emp-share">₹0</td></tr>
+                    <tr><td><strong id="pf-empr-label">Employer EPF Share (13.61% Total)</strong></td><td id="pf-empr-share">₹0</td></tr>
+                    <tr class="highlight-row"><td><strong>Total EPF Contribution Due</strong></td><td id="pf-total-due" class="text-indigo">₹0</td></tr>
+                  </table>
+                  
+                  <div class="small-text text-muted mb-2"><strong id="pf-split-title">Split Details (Employer 13.61%):</strong></div>
+                  <ul class="bullet-list-unstyled mb-0">
+                    <li>EPF Share (A/c No. 1): 8.33% - <span id="pf-split-8">₹0</span></li>
+                    <li>EPS Share (A/c No. 2): 3.67% - <span id="pf-split-3">₹0</span></li>
+                    <li>EDLI Share (A/c No. 21): 0.50% - <span id="pf-split-05">₹0</span></li>
+                    <li>Admin Charges (A/c No. 2 & 22): 1.11% - <span id="pf-split-11">₹0</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <!-- ESI Challan -->
+            <div class="card glass">
+              <div class="card-header justify-between border-violet flex-row">
+                <h4>ESI Contribution Challan</h4>
+                <span class="badge badge-indigo">Form 5 Equivalent</span>
+              </div>
+              <div class="card-body">
+                <div class="challan-table-wrapper">
+                  <table class="simple-info-table mb-4">
+                    <tr><td><strong>Eligible Gross Wages</strong></td><td id="esi-gross-wage">₹0</td></tr>
+                    <tr><td><strong id="esi-emp-label">Employee Share (0.75%)</strong></td><td id="esi-emp-share">₹0</td></tr>
+                    <tr><td><strong id="esi-empr-label">Employer Share (3.25%)</strong></td><td id="esi-empr-share">₹0</td></tr>
+                    <tr class="highlight-row"><td><strong>Total Contribution Due</strong></td><td id="esi-total-due" class="text-indigo">₹0</td></tr>
+                  </table>
+                  <p class="info-note small-text text-muted" id="esi-note">Note: Employees with standard gross monthly earnings exceeding ₹21,000 are automatically excluded from monthly ESI calculations.</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- State-wise PT Summary -->
+            <div class="card glass full-col">
+              <div class="card-header border-violet">
+                <h4>Professional Tax (PT) Summary</h4>
+              </div>
+              <div class="card-body py-0">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>State Code</th>
+                      <th>State Name</th>
+                      <th>Subscribed Employees</th>
+                      <th>Total Collected PT</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pt-report-rows">
+                    <!-- Dynamic PT report -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+        <!-- PAYSLIP PORTAL TAB -->
+        <section id="payslips" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>Payslip Generator Portal</h3>
+              <p>Select an employee and set dates to compile an official corporate printable payslip.</p>
+            </div>
+          </div>
+          
+          <div class="card glass mb-4" id="payslip-compiler-card">
+            <div class="payslip-selector-grid">
+              <div class="filter-box">
+                <label class="form-label">Employee Profile</label>
+                <select id="payslip-emp" class="form-input">
+                  <!-- Dynamic Option List -->
+                </select>
+              </div>
+              <div class="filter-box">
+                <label class="form-label">Select Range Mode</label>
+                <select id="payslip-range-mode" class="form-input">
+                  <option value="single">Single Month</option>
+                  <option value="range">Custom Date Range</option>
+                </select>
+              </div>
+              
+              <!-- Month Fields -->
+              <div class="filter-box" id="box-single-month">
+                <label class="form-label">Payroll Month</label>
+                <select id="payslip-single-month" class="form-input"></select>
+              </div>
+              
+              <div class="filter-box hidden" id="box-range-from">
+                <label class="form-label">From Month</label>
+                <select id="payslip-range-from" class="form-input"></select>
+              </div>
+              <div class="filter-box hidden" id="box-range-to">
+                <label class="form-label">To Month</label>
+                <select id="payslip-range-to" class="form-input"></select>
+              </div>
+              
+              <div class="filter-box justify-end flex">
+                <button class="btn btn-primary" id="btn-generate-payslip">
+                  <i data-lucide="receipt"></i> Compile Payslip
+                </button>
+              </div>
+              <div class="filter-box">
+                <label class="advance-toggle-label" style="cursor: pointer; user-select: none;">
+                  <input type="checkbox" id="ps-include-advance" class="advance-toggle">
+                  <span class="advance-toggle-slider"></span>
+                  <span style="margin-left: 10px; font-weight: 600; font-size: 13px;">Show Advance</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Payslip Preview Card -->
+          <div class="card glass d-none print-preview-card" id="payslip-preview-area">
+            <div class="preview-actions justify-end flex mb-3">
+              <button class="btn btn-outline" id="btn-print-payslip">
+                <i data-lucide="printer"></i> Print Payslip
+              </button>
+            </div>
+            
+            <!-- Real HTML Payslip Template -->
+            <div id="payslip-print-template" class="payslip-print-layout">
+              <div class="payslip-header-box" style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #8b5cf6; padding-bottom:12px; margin-bottom:20px;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                  <img id="ps-company-logo" src="logo.png" alt="Company Logo" style="width:80px; height:auto; object-fit:contain;">
+                  <div>
+                    <h3 id="ps-company-name" style="margin:0; font-size:16pt; font-weight:800; color:#8b5cf6;">PayrollHQ</h3>
+                    <p id="ps-company-address" style="margin:2px 0 0 0; font-size:9pt; color:#475569;">Quantum Towers, Malad West, Mumbai</p>
+                    <p id="ps-company-gst" style="margin:2px 0 0 0; font-size:9pt; font-weight:600; color:#475569;">GSTIN: --</p>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <h3 style="margin:0; font-size:14pt; font-weight:800; color:#8b5cf6;">PAY SLIP</h3>
+                  <span id="ps-duration-label" style="font-size:10pt; font-weight:600; color:#475569;">May 2026</span>
+                </div>
+              </div>
+              
+              <!-- Employee meta info -->
+              <div class="payslip-meta-grid my-3">
+                <div><strong>Employee Code:</strong> <span id="ps-emp-code">EMP001</span></div>
+                <div><strong>Bank Name:</strong> <span id="ps-bank-name">HDFC Bank</span></div>
+                <div><strong>Employee Name:</strong> <span id="ps-emp-name">Pratik Sharma</span></div>
+                <div><strong>Bank A/c No:</strong> <span id="ps-bank-acc">5010023456</span></div>
+                <div><strong>Designation:</strong> <span id="ps-emp-designation">Senior Engineer</span></div>
+                <div><strong>IFSC Code:</strong> <span id="ps-bank-ifsc">HDFC0000123</span></div>
+                <div><strong>Department:</strong> <span id="ps-emp-dept">Engineering</span></div>
+                <div><strong>PAN Card:</strong> <span id="ps-emp-pan">N/A</span></div>
+                <div><strong>Date of Joining:</strong> <span id="ps-emp-doj">15/01/2024</span></div>
+                <div><strong>Days Worked:</strong> <span id="ps-worked-days">22 / 22 Days</span></div>
+              </div>
+              
+              <!-- Earnings & Deductions Tables -->
+              <div class="payslip-table-grid border-top">
+                <div class="table-col border-right">
+                  <div class="col-table-header"><strong>EARNINGS DETAILS</strong></div>
+                  <table class="payslip-table">
+                    <thead>
+                      <tr><th>Description</th><th class="text-right">Amount (₹)</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Basic Salary</td><td id="ps-earn-basic" class="text-right">₹0.00</td></tr>
+                      <tr><td>Overtime Pay (OT)</td><td id="ps-earn-ot" class="text-right">₹0.00</td></tr>
+                      <tr><td id="ps-earn-att-bonus-label">Attendance Bonus</td><td id="ps-earn-att-bonus" class="text-right">₹0.00</td></tr>
+
+                    </tbody>
+                  </table>
+                </div>
+                
+                <div class="table-col">
+                  <div class="col-table-header"><strong>DEDUCTIONS DETAILS</strong></div>
+                  <table class="payslip-table">
+                    <thead>
+                      <tr><th>Description</th><th class="text-right">Amount (₹)</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>Provident Fund (EPF)</td><td id="ps-ded-pf" class="text-right">₹0.00</td></tr>
+                      <tr><td>Employee State Insurance (ESI)</td><td id="ps-ded-esi" class="text-right">₹0.00</td></tr>
+                      <tr><td>Professional Tax (PT)</td><td id="ps-ded-pt" class="text-right">₹0.00</td></tr>
+                      <tr><td>Late / Early Shift Penalty</td><td id="ps-ded-late" class="text-right">₹0.00</td></tr>
+                      <tr class="d-none" id="ps-ded-advance-row"><td>Advance / Loan Deduction</td><td id="ps-ded-advance" class="text-right">₹0.00</td></tr>
+                      <tr class="d-none" id="ps-outstanding-row"><td>Total Outstanding Advance</td><td id="ps-outstanding" class="text-right text-rose">₹0.00</td></tr>
+                      </tbody>
+                  </table>
+                </div>
+              </div>
+              
+              <!-- Totals and Net -->
+              <div class="payslip-totals-row border-top justify-between flex py-3">
+                <div class="left-totals">
+                  <p><strong>Total Earnings:</strong> <span id="ps-total-earnings">₹0.00</span></p>
+                  <p><strong>Total Deductions:</strong> <span id="ps-total-deductions">₹0.00</span></p>
+                </div>
+                <div class="right-net-box bg-dark text-right py-2 px-4 border-violet round">
+                  <span class="small-text uppercase text-muted font-bold block">NET PAYABLE AMOUNT</span>
+                  <h3 class="text-indigo" id="ps-net-payable">₹0.00</h3>
+                </div>
+                <div class="right-paid-box bg-dark text-right py-2 px-4 round ml-2" id="ps-paid-box">
+                  <span class="small-text uppercase text-muted font-bold block">PAYMENT STATUS</span>
+                  <h3 id="ps-paid-status">--</h3>
+                </div>
+              </div>
+              
+              <!-- Notes and Signatures -->
+              <div class="payslip-footer border-top justify-between flex pt-4 mt-4">
+                <div class="footer-notes">
+                  <p class="small-text text-muted mb-0">System compiled payslip. No official physical signature required.</p>
+                </div>
+                <div class="signature-box text-center border-top-dotted pt-2 px-4">
+                  <span class="small-text font-semibold">Authorized Signature</span>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+        <!-- SETTINGS TAB -->
+        <section id="settings" class="content-tab">
+          <div class="panel-header justify-between">
+            <div class="panel-title-area">
+              <h3>System Settings</h3>
+              <p>Configure company profiles, default shifts, penalty parameters, theme customization, and backups.</p>
+            </div>
+          </div>
+          
+          <div class="settings-grid">
+            
+            <!-- Left Panel -->
+            <div class="card glass">
+              <div class="card-header border-violet">
+                <h4>Company Registry & Compliance Info</h4>
+              </div>
+              <div class="card-body">
+                <form id="form-settings-company">
+                  <div class="form-group mb-3">
+                    <label class="form-label">Official Company Name</label>
+                    <input type="text" id="set-company-name" class="form-input" required>
+                  </div>
+                  <div class="form-group mb-3">
+                    <label class="form-label">Registered Office Address</label>
+                    <textarea id="set-company-address" rows="2" class="form-input" required></textarea>
+                  </div>
+                  <div class="form-row mb-3">
+                    <div class="form-group col-6">
+                      <label class="form-label">Company PAN Number</label>
+                      <input type="text" id="set-company-pan" class="form-input">
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label">Company TAN Number</label>
+                      <input type="text" id="set-company-tan" class="form-input">
+                    </div>
+                  </div>
+                  <div class="form-group mb-3">
+                    <label class="form-label">Company GST Number (GSTIN)</label>
+                    <input type="text" id="set-company-gst" class="form-input" placeholder="e.g. 27AAACP1234E1Z5">
+                  </div>
+                  <div class="form-group mb-4">
+                    <label class="form-label">PF Establishment Registration Code</label>
+                    <input type="text" id="set-company-reg" class="form-input">
+                  </div>
+                  
+                  <div class="form-group mb-4">
+                    <label class="form-label">Company Logo</label>
+                    <div class="flex align-center" style="gap:12px;">
+                      <img id="set-company-logo-preview" alt="Company Logo" style="width:64px;height:64px;object-fit:contain;border:1px solid rgba(139,92,246,.35);border-radius:10px;background:#f8fafc;padding:4px;">
+                      <label class="btn btn-outline" style="cursor:pointer; margin-bottom:0;">
+                        Choose Image
+                        <input type="file" id="set-company-logo-file" accept="image/png,image/jpeg" style="display:none;">
+                      </label>
+                      <button type="button" id="btn-remove-company-logo" class="btn btn-xs btn-outline" style="display:none;">Remove</button>
+                    </div>
+                    <span class="small-text text-muted">PNG or JPG — shown on attendance reports and payslips. Saved with the registry settings below. Max 5 MB.</span>
+                  </div>
+                  
+                  <button type="submit" class="btn btn-primary w-full">Save Registry Settings</button>
+                </form>
+              </div>
+            </div>
+            
+            <!-- Right Panel -->
+            <div class="card glass">
+              <div class="card-header border-violet">
+                <h4>Shift Schedules & Attendance Rules</h4>
+              </div>
+              <div class="card-body">
+                <form id="form-settings-rules">
+                  <div class="form-row mb-3">
+                    <div class="form-group col-6">
+                      <label class="form-label">Shift Start Time (HH:MM)</label>
+                      <input type="time" id="set-rule-start" class="form-input" required>
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label">Shift End Time (HH:MM)</label>
+                      <input type="time" id="set-rule-end" class="form-input" required>
+                    </div>
+                  </div>
+                  
+                  <div class="form-group mb-3">
+                    <label class="form-label">Daily Entry Grace Period (Minutes)</label>
+                    <input type="number" id="set-rule-grace" class="form-input" required min="0">
+                  </div>
+                  
+                  <div class="form-row mb-3">
+                    <div class="form-group col-6">
+                      <label class="form-label">Penalty Deduction (% of Hourly Wage)</label>
+                      <input type="number" id="set-rule-deduct" class="form-input" required min="0" max="100" step="0.5" title="Per penalty hour (late beyond grace / early departure), deducted as % of the hourly wage. Default 50%.">
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label" style="display:block;">&nbsp;</label>
+                      <span class="small-text text-muted">Deducted per penalty hour: late beyond grace or early departure beyond trigger.</span>
+                    </div>
+                  </div>
+                  
+                  <div class="form-row mb-4">
+                    <div class="form-group col-6">
+                      <label class="form-label">Late Penalty Trigger (Mins)</label>
+                      <input type="number" id="set-rule-late" class="form-input" required min="0">
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label">Early Exit Trigger (Mins)</label>
+                      <input type="number" id="set-rule-early" class="form-input" required min="0">
+                    </div>
+                  </div>
+
+                  <div class="form-row mb-3">
+                    <div class="form-group col-6">
+                      <label class="form-label">Weekly Off Day</label>
+                      <select id="set-rule-weekly" class="form-input" title="Day of the week treated as the weekly holiday in calendars and reports. Default Thursday.">
+                        <option value="Sunday">Sunday</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                      </select>
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label">Work Days / Month</label>
+                      <input type="number" id="set-rule-workdays" class="form-input" required min="1" title="Used for hourly wage derivation (basic ÷ workdays ÷ 8) and optional absent-day proration. Default 26.">
+                    </div>
+                  </div>
+
+                  <div class="form-row mb-4">
+                    <div class="form-group col-6">
+                      <label class="form-label">Attendance Bonus Amount (₹)</label>
+                      <input type="number" id="set-rule-bonus" class="form-input" required min="0" title="Amount granted by the Attendance Bonus toggle in the Payroll tab. Default ₹2,000.">
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label" style="display:block;">Prorate Fixed Salary for Absent Days</label>
+                      <div class="flex align-center" style="gap:8px; margin-top:8px;">
+                        <input type="checkbox" id="set-rule-prorate" style="width:18px; height:18px;">
+                        <span class="small-text text-muted">When ON, fixed employees are paid basic × (days worked ÷ work days/month). Default OFF.</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <button type="submit" class="btn btn-indigo w-full">Update Compliance Rules</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Statutory Rates Panel -->
+            <div class="card glass">
+              <div class="card-header border-violet">
+                <h4>Statutory Contribution Rates</h4>
+              </div>
+              <div class="card-body">
+                <form id="form-settings-statutory">
+                  <div class="form-row mb-3">
+                    <div class="form-group col-6">
+                      <label class="form-label">PF Employee Share (%)</label>
+                      <input type="number" id="set-stat-pf-emp" class="form-input" required min="0" step="0.01" title="Employee EPF contribution rate. Statutory default 12%.">
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label">PF Employer Share (%)</label>
+                      <input type="number" id="set-stat-pf-empr" class="form-input" required min="0" step="0.01" title="Employer total (EPF 3.67% + EPS 8.33% + EDLI 0.50% + admin 1.11%). Statutory default 13.61%.">
+                    </div>
+                  </div>
+                  <div class="form-group mb-3">
+                    <label class="form-label">PF Wage Ceiling (₹)</label>
+                    <input type="number" id="set-stat-pf-cap" class="form-input" required min="0" title="PF applies on the lesser of basic salary and this ceiling. Statutory default ₹15,000.">
+                  </div>
+                  <div class="form-row mb-3">
+                    <div class="form-group col-6">
+                      <label class="form-label">ESI Employee Share (%)</label>
+                      <input type="number" id="set-stat-esi-emp" class="form-input" required min="0" step="0.01" title="Employee ESI contribution. Statutory default 0.75%.">
+                    </div>
+                    <div class="form-group col-6">
+                      <label class="form-label">ESI Employer Share (%)</label>
+                      <input type="number" id="set-stat-esi-empr" class="form-input" required min="0" step="0.01" title="Employer ESI contribution. Statutory default 3.25%.">
+                    </div>
+                  </div>
+                  <div class="form-group mb-3">
+                    <label class="form-label">ESI Wage Ceiling (₹/Month)</label>
+                    <input type="number" id="set-stat-esi-cap" class="form-input" required min="0" title="Employees with gross earnings above this ceiling are excluded from ESI. Statutory default ₹21,000.">
+                  </div>
+                  <div class="form-group mb-4">
+                    <label class="form-label">Professional Tax Amount (₹/Month)</label>
+                    <input type="number" id="set-stat-pt" class="form-input" required min="0" title="Monthly PT deducted for employees whose PT State is not 'None'. Default ₹200.">
+                  </div>
+                  <button type="submit" class="btn btn-primary w-full">Save Statutory Rates</button>
+                </form>
+              </div>
+            </div>
+            
+            <!-- Bottom Panel: Backups & Themes -->
+            <div class="card glass full-col">
+              <div class="card-header border-violet">
+                <h4>Custom Theme & Core Database Backups</h4>
+              </div>
+              <div class="card-body">
+                <div class="settings-tools-grid">
+                  <!-- Color Swatch -->
+                  <div class="tool-box">
+                    <h5>Dynamic Theme Swatches</h5>
+                    <p class="text-muted small">Choose an accent color to customize glowing borders, charts, and buttons.</p>
+                    <div class="theme-swatch-list" id="theme-swatch-picker">
+                      <span class="swatch active" style="background-color: #8b5cf6;" data-color="#8b5cf6"></span>
+                      <span class="swatch" style="background-color: #06b6d4;" data-color="#06b6d4"></span>
+                      <span class="swatch" style="background-color: #10b981;" data-color="#10b981"></span>
+                      <span class="swatch" style="background-color: #f59e0b;" data-color="#f59e0b"></span>
+                      <span class="swatch" style="background-color: #ef4444;" data-color="#ef4444"></span>
+                    </div>
+                  </div>
+                  
+                  <!-- DB Tool -->
+                  <div class="tool-box border-left px-4">
+                    <h5>Core JSON Database Operations</h5>
+                    <p class="text-muted small">Backup your complete registries, loans, and attendance files to local JSON.</p>
+                    <div class="backup-actions flex flex-row mt-3" style="gap: 12px;">
+                      <button class="btn btn-outline" id="btn-export-backup"><i data-lucide="download"></i> Download JSON</button>
+                      <div class="import-file-btn">
+                        <label for="restore-file-input" class="btn btn-indigo flex align-center" style="cursor: pointer;">
+                          <i data-lucide="upload" style="margin-right: 6px;"></i> Upload JSON
+                        </label>
+                        <input type="file" id="restore-file-input" accept=".json" class="hidden">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </section>
+        
+      </div>
+      
+    </main>
+  </div>
+  
+  <!-- ================= MODALS SECTION ================= -->
+  
+  <!-- Add/Edit Employee Modal -->
+  <div class="modal-overlay" id="modal-employee">
+    <div class="modal-card card glass max-w-lg">
+      <div class="modal-header border-bottom">
+        <h4 id="emp-modal-title">Register New Employee</h4>
+        <button class="close-btn" id="close-emp-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-0">
+        <!-- Sub-tabs within Employee Form -->
+        <div class="form-tabs-bar border-bottom">
+          <button class="form-tab-btn active" data-tab="tab-basic">Basic Info</button>
+          <button class="form-tab-btn" data-tab="tab-salary">Salary Config</button>
+          <button class="form-tab-btn" data-tab="tab-compliance">Compliance</button>
+          <button class="form-tab-btn" data-tab="tab-bank">Bank Details</button>
+        </div>
+        
+        <form id="form-employee" class="py-4">
+          <!-- Hidden mode/ID -->
+          <input type="hidden" id="emp-form-mode" value="ADD">
+          
+          <!-- TAB 1: BASIC INFO -->
+          <div class="form-tab-panel active" id="tab-basic">
+            <div class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">Employee Code *</label>
+                <input type="text" id="emp-id" class="form-input" placeholder="EMP001">
+              </div>
+              <div class="form-group col-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="emp-name" class="form-input" placeholder="Pratik Sharma">
+              </div>
+            </div>
+            
+            <div class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">Designation</label>
+                <input type="text" id="emp-designation" class="form-input" placeholder="Software Engineer">
+              </div>
+              <div class="form-group col-6">
+                <label class="form-label">Department</label>
+                <select id="emp-department" class="form-input">
+                  <option value="Engineering">Engineering</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="Operations">Operations</option>
+                  <option value="Finance">Finance</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">Date of Joining</label>
+                <input type="date" id="emp-doj" class="form-input">
+              </div>
+              <div class="form-group col-6">
+                <label class="form-label">Contact Number</label>
+                <input type="text" id="emp-contact" class="form-input" placeholder="+91 98765 43210">
+              </div>
+            </div>
+          </div>
+          
+          <!-- TAB 2: SALARY CONFIG -->
+          <div class="form-tab-panel" id="tab-salary">
+            <div class="form-group mb-3">
+              <label class="form-label">Salary Scheme Type</label>
+              <select id="emp-salary-type" class="form-input">
+                <option value="Fixed">Fixed Monthly Base Salary</option>
+                <option value="Hourly">Strict Hourly Wage Rate</option>
+              </select>
+            </div>
+
+            <!-- Group for Fixed Salary Details -->
+            <div id="salary-group-fixed" class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">Basic Monthly Salary (₹)</label>
+                <input type="number" id="emp-salary-basic" class="form-input" placeholder="25000">
+              </div>
+              <div class="form-group col-6"></div>
+            </div>
+
+            <!-- Group for Hourly Wage Details -->
+            <div id="salary-group-hourly" class="form-row mb-3 hidden">
+              <div class="form-group col-12">
+                <label class="form-label">Hourly Wage Rate (₹/Hour)</label>
+                <input type="number" id="emp-salary-hourly-rate" class="form-input" placeholder="250" step="0.01">
+              </div>
+            </div>
+            
+            <div class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">OT Hourly Rate (₹)</label>
+                <input type="number" id="emp-salary-ot" class="form-input" placeholder="200" step="0.01">
+              </div>
+              <div class="form-group col-6"></div>
+            </div>
+          </div>
+          
+          <!-- TAB 3: COMPLIANCE -->
+          <div class="form-tab-panel" id="tab-compliance">
+            <div class="checkbox-group mb-3 py-2 flex flex-row" style="gap: 24px;">
+              <label class="checkbox-label flex align-center">
+                <input type="checkbox" id="emp-comp-pf" checked style="margin-right: 8px;"> Eligible for PF (12%)
+              </label>
+              <label class="checkbox-label flex align-center">
+                <input type="checkbox" id="emp-comp-esi" checked style="margin-right: 8px;"> Eligible for ESI (0.75%)
+              </label>
+            </div>
+            
+            <div class="form-group mb-3">
+              <label class="form-label">Professional Tax (PT) Reg State</label>
+              <select id="emp-comp-pt" class="form-input">
+                <option value="None">Exempt / None</option>
+                <option value="MH">Maharashtra (MH)</option>
+                <option value="KA">Karnataka (KA)</option>
+                <option value="WB">West Bengal (WB)</option>
+                <option value="TN">Tamil Nadu (TN)</option>
+                <option value="AP">Andhra Pradesh (AP)</option>
+                <option value="GJ">Gujarat (GJ)</option>
+              </select>
+              <span class="small-text text-muted">Statutory PT slabs are derived state-wise from monthly gross earnings.</span>
+            </div>
+          </div>
+          
+          <!-- TAB 4: BANK DETAILS -->
+          <div class="form-tab-panel" id="tab-bank">
+            <div class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">Bank Name</label>
+                <input type="text" id="emp-bank-name" class="form-input" placeholder="HDFC Bank">
+              </div>
+              <div class="form-group col-6">
+                <label class="form-label">Account Number</label>
+                <input type="text" id="emp-bank-account" class="form-input" placeholder="501001234567">
+              </div>
+            </div>
+            
+            <div class="form-row mb-3">
+              <div class="form-group col-6">
+                <label class="form-label">IFSC Code</label>
+                <input type="text" id="emp-bank-ifsc" class="form-input" placeholder="HDFC0000123">
+              </div>
+              <div class="form-group col-6">
+                <label class="form-label">Payment Method</label>
+                <select id="emp-bank-method" class="form-input">
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Cash">Cash</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          
+          <div class="modal-footer border-top pt-3 mt-3 flex justify-end" style="gap: 12px;">
+            <button type="button" class="btn btn-outline" id="btn-cancel-employee">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Add Manual Attendance Modal -->
+  <div class="modal-overlay" id="modal-attendance">
+    <div class="modal-card card glass max-w-sm">
+      <div class="modal-header border-bottom">
+        <h4>Add Manual Clock Log</h4>
+        <button class="close-btn" id="close-att-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-4">
+        <form id="form-attendance">
+          <div class="form-group mb-3">
+            <label class="form-label">Select Employee</label>
+            <select id="att-emp-code" class="form-input" required>
+              <!-- Dynamic options -->
+            </select>
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Log Date</label>
+            <input type="date" id="att-date" class="form-input" required>
+          </div>
+          <div class="form-row mb-4">
+            <div class="form-group col-6">
+              <label class="form-label">Clock In (HH:MM)</label>
+              <input type="time" id="att-in" class="form-input" required>
+            </div>
+            <div class="form-group col-6">
+              <label class="form-label">Clock Out (HH:MM)</label>
+              <input type="time" id="att-out" class="form-input">
+            </div>
+          </div>
+          
+          <div class="modal-footer flex justify-end" style="gap: 12px;">
+            <button type="button" class="btn btn-outline" id="btn-cancel-att">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Log</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Slide-Over Loan Panel (from right) -->
+  <div class="slide-over-overlay" id="slide-loan-panel">
+    <div class="slide-over-panel">
+      <div class="slide-header">
+        <div class="slide-header-info">
+          <h4 id="slide-loan-title">Employee Advance</h4>
+          <span id="slide-loan-subtitle" class="text-muted small"></span>
+        </div>
+        <button class="close-btn" id="close-slide-loan"><i data-lucide="x"></i></button>
+      </div>
+
+      <!-- Employee Summary -->
+      <div class="slide-summary" id="slide-loan-summary">
+        <div class="summary-row">
+          <span class="summary-label">Employee</span>
+          <span class="summary-value" id="slide-emp-name">--</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Current Month</span>
+          <span class="summary-value" id="slide-current-month">--</span>
+        </div>
+        <div class="summary-row outstanding-row">
+          <span class="summary-label">Outstanding Balance</span>
+          <span class="summary-value text-rose font-bold" id="slide-outstanding">₹0</span>
+        </div>
+      </div>
+
+      <input type="hidden" id="slide-loan-id" value="">
+      <input type="hidden" id="slide-emp-code" value="">
+
+      <!-- Transaction Form -->
+      <div class="slide-form-section">
+        <div class="slide-form-row">
+          <div class="form-group">
+            <label class="form-label">Amount (₹)</label>
+            <input type="number" id="slide-txn-amount" class="form-input form-input-sm" placeholder="0" required min="1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" id="slide-txn-date" class="form-input form-input-sm">
+          </div>
+        </div>
+        <div class="form-group mb-2">
+          <input type="text" id="slide-txn-notes" class="form-input form-input-sm" placeholder="Note (optional)">
+        </div>
+        <div class="slide-btn-row">
+          <button class="btn btn-rose btn-sm flex-grow" id="btn-add-loan"><i data-lucide="plus-circle"></i> Add Loan</button>
+          <button class="btn btn-emerald btn-sm flex-grow" id="btn-deduct-loan"><i data-lucide="minus-circle"></i> Deduct</button>
+          <button class="btn btn-outline btn-sm" id="btn-cancel-slide-loan">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="slide-history-section">
+        <div class="slide-history-header">
+          <h5 class="section-title-sm">Transaction History</h5>
+          <span class="badge badge-indigo" id="slide-txn-count">0</span>
+        </div>
+        <div class="slide-history-body" id="slide-txn-history">
+          <div class="empty-state py-4 text-center">
+            <i data-lucide="clock" class="text-muted"></i>
+            <p class="mt-2 text-muted small">No transactions yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload/Import Sheets Modal -->
+  <div class="modal-overlay" id="modal-import">
+    <div class="modal-card card glass max-w-sm">
+      <div class="modal-header border-bottom">
+        <h4>Import Attendance Records</h4>
+        <button class="close-btn" id="close-import-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-4">
+        <form id="form-import">
+          <div class="form-group mb-3">
+            <label class="form-label">Record File Format</label>
+            <select id="import-format" class="form-input" required>
+              <option value="FORMAT1">Daily Attendance Report (Format 1)</option>
+              <option value="EXCEL">Excel Grid (.xlsx, .xls)</option>
+              <option value="DAT">Hardware Log (.DAT Tab-Separated)</option>
+              <option value="CSV">Data Sheet (.CSV Comma-Separated)</option>
+            </select>
+          </div>
+          
+          <div class="import-drag-zone" id="import-drag-zone">
+            <i data-lucide="upload-cloud" class="drag-icon"></i>
+            <span class="drag-label block font-semibold mb-1">Drag and drop file here</span>
+            <span class="drag-sublabel block small-text text-muted mb-3">Supports .XLSX, .XLS, .DAT or .CSV formats</span>
+            <button type="button" class="btn btn-outline btn-xs" id="btn-select-file">Browse File</button>
+            <input type="file" id="import-file-input" accept=".xlsx,.xls,.dat,.csv,.txt" class="hidden">
+          </div>
+          
+          <div id="import-file-info" class="import-file-info mt-3 hidden flex align-center justify-between p-2 border-violet round bg-dark">
+            <span id="import-file-name" class="small-text truncate text-indigo font-semibold">file.dat</span>
+            <button type="button" class="close-btn text-muted" id="btn-clear-file"><i data-lucide="x" style="width: 14px; height: 14px;"></i></button>
+          </div>
+          
+          <div class="modal-footer flex justify-end mt-4" style="gap: 12px;">
+            <button type="button" class="btn btn-outline" id="btn-cancel-import">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btn-submit-import" disabled>Process Import</button>
+          </div>
+        </form>
+        
+        <div class="compliance-hint-box mt-4 border-violet round p-3">
+          <h5 class="text-indigo mb-1"><i data-lucide="shield-alert" class="vertical-middle mr-1" style="width: 14px; height: 14px;"></i> Hardware Log Specifications</h5>
+          <p class="small-text text-muted mb-0">Tab separated format: <code>EmpCode\tDateTime\t1\t255\t1\t0</code>. Ignores consecutive punches within 2 minutes and resolves earliest punch as IN, latest as OUT.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Interactive Monthly Calendar Modal -->
+  <div class="modal-overlay" id="modal-calendar">
+    <div class="modal-card card glass max-w-md">
+      <div class="modal-header border-bottom">
+        <div class="cal-modal-header-info">
+          <h4 id="cal-emp-name">Employee Attendance Calendar</h4>
+          <span class="small-text text-muted" id="cal-emp-meta">EMP001 | Engineering</span>
+        </div>
+        <button class="close-btn" id="close-cal-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-4">
+        
+        <!-- Month controls -->
+        <div class="calendar-controls justify-between flex mb-4" style="align-items: center; gap: 8px;">
+          <button class="btn btn-outline btn-xs" id="btn-cal-prev"><i data-lucide="chevron-left"></i></button>
+          <input type="month" id="cal-month-picker" class="form-input mini" style="width: auto; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 4px 8px; text-align: center; font-weight: 600;">
+          <h4 id="cal-current-month" class="text-indigo select-none hidden">May 2026</h4>
+          <button class="btn btn-outline btn-xs" id="btn-cal-next"><i data-lucide="chevron-right"></i></button>
+        </div>
+        
+        <!-- Calendar Grid -->
+        <div class="calendar-grid-container">
+          <div class="calendar-weekdays-row">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="calendar-days-grid" id="calendar-days-grid">
+            <!-- Dynamic days -->
+          </div>
+        </div>
+        
+        <!-- Legend -->
+        <div class="calendar-legend-box justify-center flex mt-4" style="gap: 16px;">
+          <span class="legend-item"><span class="dot bg-emerald"></span> Both Punches</span>
+          <span class="legend-item"><span class="dot bg-amber"></span> One Punch</span>
+          <span class="legend-item"><span class="dot bg-rose"></span> Absent</span>
+          <span class="legend-item"><span class="dot bg-gray"></span> Off Day</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Edit Day Attendance Modal -->
+  <div class="modal-overlay" id="modal-edit-day-attendance">
+    <div class="modal-card card glass max-w-sm">
+      <div class="modal-header border-bottom">
+        <h4>Edit Attendance Log</h4>
+        <button class="close-btn" id="close-edit-day-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-4">
+        <form id="form-edit-day-attendance">
+          <input type="hidden" id="edit-day-emp-code">
+          <div class="form-group mb-3">
+            <label class="form-label">Employee</label>
+            <input type="text" id="edit-day-emp-name" class="form-input" readonly style="background: rgba(255,255,255,0.05);">
+          </div>
+          <div class="form-group mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" id="edit-day-date" class="form-input" readonly style="background: rgba(255,255,255,0.05);">
+          </div>
+          <div class="form-row mb-4">
+            <div class="form-group col-6">
+              <label class="form-label">Clock In (HH:MM)</label>
+              <input type="time" id="edit-day-in" class="form-input">
+            </div>
+            <div class="form-group col-6">
+              <label class="form-label">Clock Out (HH:MM)</label>
+              <input type="time" id="edit-day-out" class="form-input">
+            </div>
+          </div>
+          
+          <div class="checkbox-group mb-3 py-1">
+            <label class="checkbox-label flex align-center" style="cursor: pointer; user-select: none;">
+              <input type="checkbox" id="edit-day-absent" style="margin-right: 8px;"> Mark as Absent (Clear Punches)
+            </label>
+          </div>
+          
+          <div class="modal-footer flex justify-end" style="gap: 12px;">
+            <button type="button" class="btn btn-outline" id="btn-cancel-edit-day">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Employee Report Modal -->
+  <div class="modal-overlay" id="modal-global-emp-report-box">
+    <div class="modal-card card glass max-w-sm">
+      <div class="modal-header border-bottom">
+        <h4>Generate Employee Report</h4>
+        <button class="close-btn" id="close-global-report-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-4">
+        <form id="form-global-emp-report">
+          <div class="form-group mb-3">
+            <label class="form-label">Search/Select Employee *</label>
+            <input type="text" id="global-report-emp-select" list="global-report-emp-options" placeholder="Search by name or code..." class="form-input" required autocomplete="off">
+            <datalist id="global-report-emp-options">
+              <!-- Dynamically populated options -->
+            </datalist>
+          </div>
+          <div class="form-group mb-4">
+            <label class="form-label">Report Month & Year *</label>
+            <input type="month" id="global-report-month" class="form-input" required>
+          </div>
+          
+          <div class="modal-footer flex justify-end" style="gap: 12px;">
+            <button type="button" class="btn btn-outline" id="btn-cancel-global-report">Cancel</button>
+            <button type="submit" class="btn btn-primary">Generate PDF</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Issue Advance Employee Picker Modal -->
+  <div class="modal-overlay" id="modal-emp-picker">
+    <div class="modal-card card glass max-w-sm">
+      <div class="modal-header border-bottom">
+        <h4>Issue Advance</h4>
+        <button class="close-btn" id="close-emp-picker"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body py-4">
+        <div class="form-group mb-4">
+          <label class="form-label">Select Employee</label>
+          <select id="emp-picker-select" class="form-input" required>
+            <option value="">— Choose an employee —</option>
+          </select>
+        </div>
+        <div class="modal-footer flex justify-end" style="gap: 12px;">
+          <button type="button" class="btn btn-outline" id="btn-cancel-emp-picker">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-emp-picker">Open Advance</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Attendance PDF Print Container -->
+  <div id="attendance-report-print-template"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>window.prompt = window.prompt || function(){return ''};</script>
+  <script src="app.js?v=5"></script>
+
+<!-- ================= LICENSE ACTIVATION OVERLAY ================= -->
+<div class="auth-overlay" id="activation-overlay">
+  <div class="auth-card card glass">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i data-lucide="shield-check" class="auth-logo-icon"></i>
+      </div>
+      <h2>Activate PayrollHQ</h2>
+      <p class="text-muted">Enter your license key to activate this software</p>
+    </div>
+    <form id="form-activation" class="auth-form">
+      <div class="form-group mb-3">
+        <label class="form-label">License Key</label>
+        <input type="text" id="activation-key" class="form-input" placeholder="XXXX-XXXX-XXXX-XXXX" required autocomplete="off">
+      </div>
+      <button type="submit" class="btn btn-primary w-full" id="btn-activate">
+        <i data-lucide="unlock"></i> Activate License
+      </button>
+    </form>
+    <div id="activation-error" class="auth-error hidden"></div>
+    <div class="auth-footer text-muted small">
+      <p>No license? Contact your software provider.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOGIN / REGISTER OVERLAY ================= -->
+<div class="auth-overlay" id="login-overlay">
+  <div class="auth-card card glass">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <i data-lucide="wallet" class="auth-logo-icon"></i>
+      </div>
+      <h2 id="auth-title">Sign In</h2>
+      <p class="text-muted" id="auth-subtitle">Sign in to access the payroll portal</p>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="form-login" class="auth-form">
+      <div class="form-group mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" id="login-username" class="form-input" placeholder="Enter your username" required autocomplete="username">
+      </div>
+      <div class="form-group mb-4">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary w-full" id="btn-login">
+        <i data-lucide="log-in"></i> Sign In
+      </button>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="form-register" class="auth-form hidden">
+      <div class="form-group mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" id="reg-username" class="form-input" placeholder="Choose a username" required autocomplete="off">
+      </div>
+      <div class="form-group mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="reg-fullname" class="form-input" placeholder="Your full name" required autocomplete="off">
+      </div>
+      <div class="form-group mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" id="reg-password" class="form-input" placeholder="Choose a password" required autocomplete="off">
+      </div>
+      <div class="form-group mb-4">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" id="reg-confirm" class="form-input" placeholder="Re-enter password" required autocomplete="off">
+      </div>
+      <button type="submit" class="btn btn-primary w-full" id="btn-register">
+        <i data-lucide="user-plus"></i> Create Account
+      </button>
+    </form>
+
+    <div id="login-error" class="auth-error hidden"></div>
+
+    <div class="auth-footer text-muted small">
+      <p id="auth-toggle-text">
+        <a href="#" id="auth-toggle-link">Create a new account</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div id="cookie-consent-banner" class="cookie-banner hidden">
+  <p>We use essential cookies for security and functionality. <a href="privacy.html" target="_blank">Learn more</a></p>
+  <button onclick="acceptCookies()" class="btn btn-sm btn-primary">Accept</button>
+</div>
+
+<footer class="app-footer">
+  <div class="footer-links">
+    <a href="privacy.html" target="_blank">Privacy Policy</a>
+    <span class="footer-sep">|</span>
+    <a href="terms.html" target="_blank">Terms &amp; Conditions</a>
+    <span class="footer-sep">|</span>
+    <a href="contact.html" target="_blank">Contact Support</a>
+  </div>
+  <div class="footer-copy">&copy; 2026 PayrollHQ. All rights reserved.</div>
+</footer>
+
+<script>
+function acceptCookies() {
+  localStorage.setItem('pp_cookies_accepted', 'true');
+  document.getElementById('cookie-consent-banner').classList.add('hidden');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (!localStorage.getItem('pp_cookies_accepted')) {
+    setTimeout(() => document.getElementById('cookie-consent-banner').classList.remove('hidden'), 2000);
+  }
+});
+</script>
+
+</body>
+</html>

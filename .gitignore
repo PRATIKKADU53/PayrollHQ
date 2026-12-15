@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.log
+th900-pm2*.log
+*.zip
+session-ses_*.md
+dist/
+dist-electron*/
+config.json
+config.enc
+*.exe
+*.bat
+cloudflared.exe
+cf-tunnel*.log

@@ -1,0 +1,42 @@
+appId: com.payrollhq.app
+productName: PayrollHQ
+# Custom Electron dist with the PayrollHQ icon pre-embedded into electron.exe
+# (rcedit). Required because electron-builder's own exe-editing (winCodeSign)
+# fails to extract on this machine without admin rights. To refresh: re-extract
+# the electron zip from %LOCALAPPDATA%\electron\Cache and run
+#   rcedit-x64.exe electron-dist\electron.exe --set-icon logo\icon.ico
+electronDist: electron-dist
+directories:
+  output: dist-electron
+files:
+  - dist/**/*
+  - electron/**/*
+  - public/**/*
+  - logo/**/*
+  - package.json
+asar: true
+asarUnpack:
+  - logo/**/*
+icon: logo/icon.png
+win:
+  # Exe editing is done manually via rcedit on node_modules/electron/dist/electron.exe
+  # (electron-builder's own winCodeSign toolchain fails to extract on this machine:
+  # 7za cannot create darwin symlinks without admin rights). The icon therefore
+  # flows into every packaged PayrollHQ.exe from the pre-edited electron binary.
+  signAndEditExecutable: false
+  icon: logo/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: PayrollHQ
+  runAfterFinish: true
+  installerIcon: logo/icon.ico
+  uninstallerIcon: logo/icon.ico
+  installerHeaderIcon: logo/icon.ico

@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayrollHQ - Lead Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #111827;
+  --bg-card: #1a1f35;
+  --bg-card-hover: #222a45;
+  --bg-input: #0f1528;
+  --border: #2a3350;
+  --border-light: #3a4568;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-dim: rgba(16, 185, 129, 0.12);
+  --accent-glow: rgba(16, 185, 129, 0.2);
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+  --purple: #8b5cf6;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+html { font-size: 14px; }
+body {
+  font-family: var(--font);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* Utilities */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-6 { gap: 24px; }
+.grid { display: grid; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.font-mono { font-family: var(--mono); }
+.text-sm { font-size: 0.857rem; }
+.text-xs { font-size: 0.7857rem; }
+.text-2xl { font-size: 1.5rem; }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+.text-muted { color: var(--text-muted); }
+.text-secondary { color: var(--text-secondary); }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.p-3 { padding: 12px; }
+.p-4 { padding: 16px; }
+.px-3 { padding-left: 12px; padding-right: 12px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.hidden { display: none; }
+
+/* App Shell */
+.app-header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.app-header h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.app-header h1 span { color: var(--accent); }
+.header-badge {
+  background: var(--accent-dim);
+  color: var(--accent);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.714rem;
+  font-weight: 600;
+  margin-left: 10px;
+}
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.header-stats {
+  display: flex;
+  gap: 20px;
+  font-size: 0.857rem;
+  color: var(--text-secondary);
+}
+.header-stat-value { color: var(--text-primary); font-weight: 700; }
+
+.main-content {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 32px;
+}
+
+/* Stats Bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.stat-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.stat-card .label {
+  font-size: 0.7857rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.stat-card .value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.stat-card .sub {
+  font-size: 0.7857rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.stat-card.accent { border-color: var(--accent); }
+.stat-card.accent .value { color: var(--accent); }
+.stat-card.warning { border-color: var(--warning); }
+.stat-card.warning .value { color: var(--warning); }
+.stat-card.info { border-color: var(--info); }
+.stat-card.info .value { color: var(--info); }
+.stat-card.purple { border-color: var(--purple); }
+.stat-card.purple .value { color: var(--purple); }
+
+/* Controls */
+.controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.search-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 280px;
+  max-width: 420px;
+}
+.search-wrapper svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-wrapper input {
+  width: 100%;
+  padding: 10px 14px 10px 40px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.search-wrapper input:focus { border-color: var(--accent); }
+.search-wrapper input::placeholder { color: var(--text-muted); }
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.857rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.filter-btn:hover { border-color: var(--border-light); color: var(--text-primary); }
+.filter-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  border: none;
+  line-height: 1;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  border-color: var(--border-light);
+  background: var(--bg-card-hover);
+}
+.btn-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-sm { padding: 6px 12px; font-size: 0.7857rem; }
+.btn-icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+/* Table */
+.table-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+thead th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 0.7857rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 21, 40, 0.5);
+  user-select: none;
+  cursor: pointer;
+}
+thead th:hover { color: var(--text-secondary); }
+tbody tr {
+  border-bottom: 1px solid rgba(42, 51, 80, 0.5);
+  transition: background .15s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--bg-card-hover); }
+tbody td {
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+.company-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.company-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+.company-name { font-weight: 600; }
+.company-industry { font-size: 0.7857rem; color: var(--text-secondary); margin-top: 1px; }
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.contact-info .name { font-weight: 500; }
+.contact-info .detail { font-size: 0.7857rem; color: var(--text-muted); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7857rem;
+  font-weight: 600;
+}
+.badge-new { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.badge-contacted { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+.badge-qualified { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+.badge-demo { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.badge-negotiating { background: rgba(249, 115, 22, 0.15); color: #fb923c; }
+.badge-won { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.badge-lost { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+.source-badge {
+  font-size: 0.7857rem;
+  color: var(--text-muted);
+}
+.action-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: all .15s;
+  font-size: 1.1rem;
+}
+.action-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.05);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.857rem;
+  color: var(--text-secondary);
+}
+.pagination-btns { display: flex; gap: 4px; }
+.pg-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.857rem;
+  cursor: pointer;
+  transition: all .15s;
+}
+.pg-btn:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.pg-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: modalIn .25s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h2 { font-size: 1.15rem; font-weight: 700; }
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  width: 32px; height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all .15s;
+}
+.modal-close:hover { background: var(--bg-card); color: var(--text-primary); }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* Form */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label {
+  font-size: 0.857rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.form-group input, .form-group select, .form-group textarea {
+  padding: 10px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color .2s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--accent);
+}
+.form-group input::placeholder { color: var(--text-muted); }
+.form-group select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+.form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+  font-family: var(--mono);
+  font-size: 0.857rem;
+}
+
+/* Detail View */
+.detail-section {
+  margin-bottom: 20px;
+}
+.detail-section:last-child { margin-bottom: 0; }
+.detail-section h3 {
+  font-size: 0.857rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.detail-item {}
+.detail-item .label {
+  font-size: 0.7857rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.detail-item .value {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.note-item {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+.note-item .note-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7857rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.note-item .note-text {
+  font-size: 0.857rem;
+  color: var(--text-secondary);
+}
+.add-note-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.add-note-form input {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.857rem;
+  outline: none;
+}
+.add-note-form input:focus { border-color: var(--accent); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 200;
+  animation: toastIn .3s ease-out;
+  font-size: 0.9rem;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.toast-icon { color: var(--accent); font-size: 1.2rem; }
+
+/* Empty state */
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.empty-state .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+.empty-state h3 { font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 8px; }
+.empty-state p { font-size: 0.9rem; max-width: 400px; margin: 0 auto; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .stats-bar { grid-template-columns: repeat(3, 1fr); }
+  .form-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .main-content { padding: 16px; }
+  .app-header { padding: 0 16px; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .controls-bar { flex-direction: column; align-items: stretch; }
+  .search-wrapper { max-width: none; min-width: 0; }
+  .filter-group { overflow-x: auto; padding-bottom: 4px; }
+  .header-stats { display: none; }
+  .modal { max-width: 100%; margin: 10px; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+// ─── Lead Data ─────────────────────────────────────────────────────────
+const INITIAL_LEADS = [
+  { id: 'L001', company: 'Little Italy Group', industry: 'Hospitality/Restaurant', area: 'Shivajinagar, Pune', contact: 'Vasundhara Birajdar', phone: '+91 7507895000', email: 'hrhead@littleitaly.in', employees: 500, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '50+ outlets across 4 countries. Looking for Senior HR Manager - perfect entry point for PayrollHQ pitch.' }], lastContacted: '', createdAt: '2026-06-01' },
+  { id: 'L002', company: 'Billionsmiles Hospitality', industry: 'Hospitality/Restaurant', area: 'Bangalore + Pune', contact: 'Mangesh Nampalliwar', phone: '+91 4054 3636', email: 'contact@billionsmiles.in', employees: 34, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'Operates Southindies, BonSouth, UpSouth - 15 restaurants. Growing chain, needs payroll automation.' }], lastContacted: '', createdAt: '2026-06-03' },
+  { id: 'L003', company: 'Jehangir Hospital', industry: 'Healthcare', area: 'Sassoon Road, Pune', contact: 'Dinesh Sutar', phone: '020-6681-9966', email: 'hr@jehangirhospital.com', employees: 180, status: 'qualified', source: 'LinkedIn', notes: [{ date: '2026-06-07', text: 'Deputy Manager-HR actively managing payroll for 150-200 staff. Multi-speciality hospital - strong lead. Sr. GM HR: Devendra Gaidhani.' }], lastContacted: '2026-06-07', createdAt: '2026-06-02' },
+  { id: 'L004', company: 'Sancheti Hospital', industry: 'Healthcare', area: 'Shivajinagar, Pune', contact: 'Kunal Pawade', phone: '8888808843', email: 'careers@sanchetihospital.org', employees: 120, status: 'contacted', source: 'LinkedIn', notes: [{ date: '2026-06-08', text: 'Hiring HR Executive - Payroll. Currently running payroll manually, actively looking for solutions.' }], lastContacted: '2026-06-08', createdAt: '2026-06-02' },
+  { id: 'L005', company: 'Symbiosis University Hospital', industry: 'Healthcare/Education', area: 'Lavale, Pune', contact: 'Ganesh Shinde', phone: '+91 20-61930000', email: 'careers@suhrc.siu.edu.in', employees: 200, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: 'SUHRC + SMCW. Hiring Payroll Supervisor with 12+ yrs exp. Complex clinical staff salaries - perfect for PayrollHQ.' }], lastContacted: '', createdAt: '2026-06-04' },
+  { id: 'L006', company: 'Impresario Handmade Restaurants', industry: 'Hospitality', area: 'Mumbai + Pune', contact: 'HR Pune', phone: '022 2305 6400', email: 'hrpune@iehr.in', employees: 350, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '66 restaurants across 12 cities. 300-400 employees. Multi-location payroll needed. AVP HR: Vivek Varma. Apply via careers@impresario.in' }], lastContacted: '', createdAt: '2026-06-05' },
+  { id: 'L007', company: 'Jubilant FoodWorks (Popeyes)', industry: 'Hospitality/QSR', area: 'Viman Nagar, Pune', contact: 'Prashant Kumar', phone: '9310650194', email: 'prashant.kumar8@jublfood.com', employees: 500, status: 'contacted', source: 'LinkedIn', notes: [{ date: '2026-06-06', text: 'Hiring for Popeyes Pune locations. Large QSR chain - high employee turnover, needs robust attendance + payroll.' }], lastContacted: '2026-06-06', createdAt: '2026-06-01' },
+  { id: 'L008', company: 'Kirloskar Brothers Ltd', industry: 'Manufacturing', area: 'Tilak Road, Pune', contact: 'Mohini Kudtarkar', phone: '1800-123-4443', email: 'marketing@kbl.co.in', employees: 2100, status: 'qualified', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'Large manufacturer, 2100 emp. ⚠️ May have SAP/Oracle - but CHRO contact means you can pitch PayrollHQ as overlay/attendance add-on. Also: grievance.redressal@kbl.co.in.' }], lastContacted: '', createdAt: '2026-06-03' },
+  { id: 'L009', company: 'ISMT Ltd (Kirloskar Group)', industry: 'Manufacturing/Steel', area: 'Viman Nagar, Pune', contact: 'Zakir Shaikh', phone: '+91 20 414 341 00', email: 'zakir.shaikh@ismt.co.in', employees: 800, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'EVP - HR (CHRO). Steel manufacturing, 800+ employees. Email confirmed: zakir.shaikh@ismt.co.in' }], lastContacted: '', createdAt: '2026-06-04' },
+  { id: 'L010', company: 'Walchandnagar Industries Ltd', industry: 'Manufacturing/Industrial', area: 'Kothrud, Pune', contact: 'Ghananeel Kelkar', phone: '+91 20 3025 2915', email: 'anita.rao@walchand.com', employees: 948, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'Industrial machinery manufacturing. ~950 employees. CHRO: Ghananeel Kelkar. Century-old company - likely needs modernization.' }], lastContacted: '', createdAt: '2026-06-05' },
+  { id: 'L011', company: '3M India (Pune)', industry: 'Manufacturing', area: 'Pimpri, Pune', contact: 'Pramod B. Thube', phone: '9049995571', email: 'pbthube@mmm.com', employees: 500, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '⚠️ US MNC - likely on global Workday/SAP. Lower priority. Contact is Asst. Manager-HR at 3M Electro & Communication.' }], lastContacted: '', createdAt: '2026-06-06' },
+  { id: 'L012', company: 'Bajaj Auto Ltd', industry: 'Manufacturing/Automotive', area: 'Pune', contact: 'Sayantani Dutta', phone: '+91 20 6610 6610', email: 'customerservice@bajajauto.co.in', employees: 5500, status: 'qualified', source: 'Web Search', notes: [{ date: '2026-06-09', text: '⚠️ LIKELY HAS SAP/SAP SuccessFactors. 5500 emp. CHRO: Sayantani Dutta. GM HR: Sharang Rajopadhye. Enterprise tier - hard sell unless you offer something SAP can\'t do.' }], lastContacted: '', createdAt: '2026-06-02' },
+  { id: 'L013', company: 'Forbes Marshall Ltd', industry: 'Manufacturing/Engineering', area: 'Kasarwadi, Pune', contact: 'Pratik Ghosh', phone: '+91-20-68138555', email: 'info@forbesmarshall.com', employees: 400, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: 'Steam engineering and control instrumentation. CHRO: Pratik Ghosh. HRBP: Shimona Berry.' }], lastContacted: '', createdAt: '2026-06-07' },
+  { id: 'L014', company: 'Emerson Climate Technologies', industry: 'Manufacturing/Engineering', area: 'Hinjewadi, Pune', contact: 'Rinita Laskar', phone: '020 2553 4988', email: 'vineet.duggal@emerson.com', employees: 350, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '⚠️ US MNC - likely has global Oracle/SAP. Lower priority. Director-HR: Rinita Laskar.' }], lastContacted: '', createdAt: '2026-06-08' },
+  { id: 'L015', company: 'ACG Pharmapack', industry: 'Pharmaceutical', area: 'Shirwal, Satara', contact: 'Avinash Ganbote', phone: '8805014903', email: 'avinash.ganbote@acg-world.com', employees: 300, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '✅ GOOD TARGET! Mid-size pharma (300 emp). Compliance-heavy - good fit. Also: info@acg-world.com, career@acg-world.com.' }], lastContacted: '', createdAt: '2026-06-08' },
+  { id: 'L016', company: 'Amtek Auto Ltd', industry: 'Manufacturing/Automotive', area: 'Bhosari + Chakan, Pune', contact: 'Kundan Rawat', phone: '020-56031188', email: 'sj.kamath@amtek.com', employees: 1200, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '✅ GOOD TARGET! Auto components mfr with multiple plants. May use SAP HR. GM-HR: Kundan Rawat. DGM-HR: Aquil Hawaldar.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L017', company: 'Alfa Laval India', industry: 'Manufacturing/Engineering', area: 'Dapodi + Satara', contact: 'Shrinivas Dusi', phone: '+91 20 27107 100', email: 'info.in@alfalaval.com', employees: 600, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '⚠️ Swedish MNC - likely has global HR systems. Lower priority. VP-HR: Shrinivas Dusi. But India ops could have gaps.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L019', company: 'Bharat Forge Ltd', industry: 'Manufacturing/Automotive', area: 'Mundhwa, Pune', contact: 'Sadashiv Patil', phone: '+91-20-67042777', email: 'hrd@bharatforge.com', employees: 3000, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '⚠️ LIKELY HAS SAP. 3000+ emp flagship mfr. Head-HR: Sadashiv Patil. Harder sell but possible if you offer niche add-on.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L020', company: 'Cummins India Ltd', industry: 'Manufacturing/Engineering', area: 'Kothrud, Pune', contact: 'Anita Panakkal', phone: '+91-20-67067000', email: '', employees: 2000, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: '⚠️ US MNC - almost certainly on Workday/SAP globally. Lower priority. Head-HR: Anita Panakkal.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L021', company: 'Desai Brothers Ltd (Food Division)', industry: 'Food Processing', area: 'Dhole Patil Road, Pune', contact: 'Partha Das', phone: '+91 20 2600 4100', email: 'info@dbl.in', employees: 200, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: 'Food division (Mother\'s Recipe). VP-HR: Partha Das (LinkedIn). consumercare@dblfood.com for consumer inquiries.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L022', company: 'Intercede HR Solutions', industry: 'HR Services/Outsourcing', area: 'Senapati Bapat Road, Pune', contact: 'Charmi', phone: '+91 90220 16079', email: 'support@intercedehr.com', employees: 10, status: 'contacted', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'HR outsourcing company. Charmi and team handle payroll, compliance for 150+ clients. Could be channel partner.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L023', company: 'TMS HR Services (Team Mgmt Services)', industry: 'HR Services', area: 'Mumbai + Pune', contact: 'Abhijit Divekar', phone: '+91-22-4896-7640', email: 'info@tmservices.co.in', employees: 80, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'EOR, payroll, compliance since 2006. 8,500+ employees on payroll. 450+ clients. Channel partner opportunity - they do third-party payroll.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L024', company: 'Accurate Engineering Co.', industry: 'Manufacturing/Engineering', area: 'Hadapsar, Pune', contact: 'Shrikant Patil', phone: '+91-20-66069595', email: 'hrs1@accurate.co.in', employees: 150, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: 'Founded 1963. Engineering gauging solutions. Also: accurateengg@accurate.co.in, recruitment@accurate.co.in.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L025', company: 'Ampacet Speciality Products', industry: 'Manufacturing/Chemicals', area: 'Ranjangaon MIDC, Pune', contact: 'Dnyanesh Kawade', phone: '9881729271', email: 'dnyanesh.kawade@ampacet.com', employees: 200, status: 'new', source: 'HR Directory', notes: [{ date: '2026-06-09', text: 'HR Manager-India. US MNC chemical plant in MIDC Ranjangaon.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L026', company: 'CAIT Edusys Pvt Ltd', industry: 'Education/HR', area: 'Akurdi, Pune', contact: 'Prashant Khandare', phone: '+91 9223005179', email: 'info@caitindia.com', employees: 80, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '🔥 HOT LEAD! Job posting says "manual payroll processing" - they\'re doing payroll in Excel! Education & HR services company. Also: director@caitindia.com, itsupport@caitindia.com.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L027', company: 'Maxim SMT Technology Pvt Ltd', industry: 'Manufacturing/Electronics', area: 'Chakan, Pune', contact: 'Vikram (HR)', phone: '+91-9540870431', email: 'vikram@maximsmt.com', employees: 150, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '🔥 HOT LEAD! Hiring Sr HR Executive for payroll in Chakan Phase 2 MIDC. Electronics manufacturing. Also: sales@maximsmt.com.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L028', company: 'SARC Hospitality (Centro Hotels + Chirp)', industry: 'Hospitality', area: 'Shivaji Nagar, Pune', contact: 'HR Executive', phone: '085308 62222', email: 'people@centrohotels.in', employees: 60, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '🔥 HOT LEAD! Runs Centro Hotels (30-room boutique) + Chirp cafe. Founders: Chaitanya & Aishwarya Adgaonkar. Hiring HR Exec - job says "process monthly payroll using HRMS + Excel." Growing chain - perfect for PayrollHQ.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L029', company: 'Jayashree Electrodevices Pvt Ltd', industry: 'Manufacturing/Electronics', area: 'Pimpri MIDC, Pune', contact: 'Smita Deshpande', phone: '+91 9552586754', email: 'careers@jayashree.in', employees: 50, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '🔥 HOT! Hiring HR & Admin Manager. Asst Manager HR Smita Deshpande does manual payroll processing through biometric reports. 1972 established. Also: saniya@jayashree.in, asj@jayashree.in.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L030', company: 'Iceberg Hospitality & Entertainment LLP', industry: 'Hospitality', area: 'Pune', contact: 'HR Manager', phone: '', email: '', employees: 80, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'Hiring HR Manager for end-to-end payroll, compliance, HR operations. Restaurant/hotel industry.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L031', company: 'Noble Hospital', industry: 'Healthcare', area: 'Magarpatta, Hadapsar, Pune', contact: 'Anjum Khan', phone: '+91 96239 79608', email: 'anjum.khan@noblehrc.com', employees: 280, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '🔥 Asst Manager HR at Noble Hospitals (200-300 emp, 2007-founded). Multi-speciality hospital. Growing 20% YoY. Hiring actively - high payroll churn. Also: recruitment@noblehrc.com, +91 86687 21842.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L032', company: 'Deenanath Mangeshkar Hospital', industry: 'Healthcare', area: 'Erandwane, Pune', contact: 'HRD Department', phone: '020-40151616', email: 'jobs@dmhospital.org', employees: 500, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '🔥 Large Pune multi-speciality hospital (500+ staff). Recently posted urgent hiring on LinkedIn. HRD dept handles payroll for clinical + admin staff. Also: info@dmhospital.org, 020-40151000.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L033', company: 'Poona Hospital & Research Centre', industry: 'Healthcare', area: 'Sadashiv Peth, Pune', contact: 'Abhishek Kakade', phone: '020-66096000', email: 'poonahospitalhrd@gmail.com', employees: 85, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '🔥 250+ bed hospital, 85 staff. Sr Executive HR Abhishek Kakade handles payroll. Non-profit trust hospital (Sadhu Vaswani Mission). Manual/Excel payroll likely. Also: phrcjr@gmail.com.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L034', company: 'Sanjivani Medipoint Hospital', industry: 'Healthcare', area: 'Aundh, Pune', contact: 'HR Executive', phone: '7030957554', email: 'hr@sanjivanimedipoint.in', employees: 70, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '✅ Multi-speciality hospital in Aundh. Hiring HR Executive - actively growing. 70+ employees. Mid-size sweet spot.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L035', company: 'Clove Lighting', industry: 'Manufacturing', area: 'Kurali, Pune', contact: 'Pankaj Pawale', phone: '+91 89567 55115', email: 'connect@clovelighting.com', employees: 80, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: '✅ LED lighting manufacturer est. 2009, 3 plants. HR Manager Pankaj Pawale (pankaj.pawale@clovelighting.com). Send CV to connect@clovelighting.com. Growing mfr in decorative lighting space.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L036', company: 'Speciality Sintered Products Pvt Ltd', industry: 'Manufacturing', area: 'Chakan, Pune + Satara', contact: 'Ankita Agrawal', phone: '02135-278800', email: 'info@specialitysintered.com', employees: 75, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Corporate HR Manager (8+ yrs exp). Manages 450+ across multiple plants. Sintered parts for auto/farm equipment. Uses ERP PMS module already but payroll needs could exist. Phone: +91 98227 90670.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L037', company: 'Malpani Group', industry: 'Manufacturing/Real Estate', area: 'Shivajinagar, Pune', contact: 'Melvin Joel', phone: '020-660210100', email: 'info@malpani.com', employees: 800, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Diversified group (real estate, FMCG, education). DGM HR & Head of Training: Melvin Joel. Currently using KEKA HRMS but 800+ employees across divisions - replacement opportunity. Also: careers.pune@malpani.com.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L038', company: 'Tropicool Autotronics', industry: 'Manufacturing', area: 'Pune', contact: 'Atul Tompe', phone: '', email: '', employees: 35, status: 'new', source: 'Web Search', notes: [{ date: '2026-06-09', text: 'Smaller company (30-40 emp). Sr Executive HR Atul Tompe. Uses Spine HR software currently - potential replacement target. Auto electronics manufacturer.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L039', company: 'Jupiter Hospital Baner', industry: 'Healthcare', area: 'Baner, Pune', contact: 'Vaishali Pawar', phone: '', email: 'vaishali.pawar@jupiterhospital.com', employees: 400, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '🔥 HOT! Hiring Sr HR Executive - Payroll specifically (3-5 yrs exp, hospital/healthcare preferred). AGM HR Vaishali Pawar (16 yrs exp, ex-Poona Hospital & Sahyadri). Jupiter has 900-1000 emp group-wide, Baner location growing. Also hiring Manager HR Operations. Payroll pain: need dedicated person for payroll processing, statutory compliance.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L040', company: 'VishwaRaj Hospital', industry: 'Healthcare', area: 'Loni Kalbhor, Pune', contact: 'Harsha Palwe', phone: '+91 8886-606060', email: 'hr@vrhpune.com', employees: 130, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '🔥 HOT! 100-150 emp superspeciality hospital (NABH accredited). Hiring Head - HR (leadership role). HR Head: Harsha Palwe. Actively growing - hiring nurses, QE, DMS. Clearly needs payroll systems. Also: people.hr@vrhpune.com, info@vrhpune.com. Ph: 89839 95316, 82173 13676.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L041', company: 'Kay Bee Bio-Organics Pvt Ltd', industry: 'Manufacturing/Agri', area: 'Baner, Pune', contact: 'Kalyani Ghanwat', phone: '9168681345', email: 'careers@kaybeebio.com', employees: 250, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '🔥 HOT! India\'s 1st botanical biopesticides manufacturer. 200-300 emp, growing 20% YoY. Urgently hiring Payroll Executive (immediate joiner). HR Team Lead Kalyani Ghanwat handles recruitment. Currently doing manual payroll according to job post. Also: enquiry@kaybeebio.com, 18005322612.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L042', company: 'DMC Finishing School Pvt Ltd', industry: 'Education', area: 'Nalstop + Chakan, Pune', contact: 'Vedanti Hage', phone: '8669607298', email: 'recruiter1.ho@dmcfs.in', employees: 25, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Hiring HR Payroll & Compliance Executive (2-5 yrs exp). Skill development institute (NSDC partner), est 2006, growing 80% YoY. Role: payroll processing, PF/ESI/PT/TDS/LWF, compliance, employee records. Also: info@dmcfs.in, 020-25453405, 8380003377.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L043', company: 'Pawana Hospital', industry: 'Healthcare', area: 'Somatane Phata, Pune', contact: 'Sagar Chavan', phone: '9960846197', email: 'hrpawana@gmail.com', employees: 60, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Urgent hiring for multiple positions (Front Office, Billing). Sr HR Executive Sagar Chavan. Near Old Mumbai-Pune Highway. Mid-size hospital growing its team - payroll needs growing with headcount.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L044', company: 'Aaryans World School', industry: 'Education', area: 'Narhe, Pune', contact: 'Rahul Mahajan', phone: '9699774488', email: 'recruitment@aaryansworldschool.org', employees: 45, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ 40-50 emp school with 7+ branches across Pune. HR Executive Rahul Mahajan handles payroll. Growing 20% YoY. Multiple branches = complex payroll. Also: 020-24699109, aaryansworldschool@gmail.com.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L045', company: 'Pushpalata DY Patil Hospital', industry: 'Healthcare', area: 'Talegaon, Pune', contact: 'HR Manager', phone: '9152357802', email: 'jobs.dypambi@dypatil.edu', employees: 25, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ New hospital (2024, grew 330% YoY!) Hiring Deputy/Asst Manager HR (6-8 yrs exp). Talegaon location. Fast-growing healthcare facility needing HR systems from scratch.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L046', company: 'CleHaus Concepts LLP', industry: 'IT/Software', area: 'Pune', contact: 'Zarir Palsetia', phone: '+91 91122 21792', email: 'zarir.palsetia@clehaus.com', employees: 15, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Smart home automation startup. Hiring HR Executive (immediate joiner, 2+ yrs). Zarir is Ops Manager. Only 15 emp now but growing. Building HR from scratch — perfect PayrollHQ timing. Also: enquiry@clehaus.com, +91 (20) 299 801 03.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L047', company: 'Ikshana Konnect LLP', industry: 'HR Services', area: 'Kharadi, Pune', contact: 'Maloy Kumar Maji', phone: '+91 9271147114', email: 'enquiry@ikshanakonnect.com', employees: 18, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Facility mgmt company (cleaning, security, pest control). 10-20 emp, growing 40% YoY. Hiring Payroll Exec — managing blue-collar payroll (attendance, OT, piece-rate). Complex payroll for small company. Also: careers@ikshanakonnect.com, +91 7774005695.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L048', company: 'Expedite Informatics Pvt Ltd', industry: 'IT/Software', area: 'Balewadi, Pune', contact: 'Sayaji Patil', phone: '+91 96655 66357', email: 'sayaji@expediteinformatics.com', employees: 15, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ IT services company (10-20 emp). CEO Sayaji Patil himself is hiring HR Manager — they have NO dedicated HR person yet. Currently managing payroll themselves. Immediate joiner needed. Also: contact@expediteinformatics.com, +91 7276122228.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L049', company: 'Novillex Technologies', industry: 'IT/Software', area: 'Pune', contact: 'HR Team', phone: '', email: 'hr@novillex.com', employees: 58, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ FinTech startup, 58 emp growing 30%+ YoY (founded 2023). Hiring HR Manager to manage end-to-end HR including payroll. Fast-growing company that clearly outgrew Excel. Good PayrollHQ target — young company, no legacy system.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L050', company: 'Entice Business Support Services', industry: 'HR Services', area: 'Pune', contact: 'HR Team', phone: '', email: '', employees: 15, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Small business support services company (10-20 emp). Hiring HR Executive - Payroll. Small team still needs dedicated payroll person = manual payroll pain.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L051', company: 'Orchid Hotel Pune', industry: 'Hospitality', area: 'Balewadi, Pune', contact: 'Kunal Deokar', phone: '', email: '', employees: 80, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Asia\'s 1st 5-star Ecotel Hotel. HR Manager Kunal Deokar (13+ yrs exp, ex-Hyatt, Radisson). Actively hiring hospitality staff. 80+ emp hotel with shift differentials, variable pay. Complex hospitality payroll.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L052', company: 'Sunday Hotels (Prism Hospitality)', industry: 'Hospitality', area: 'Baner & MIDC, Pune', contact: 'Krishna Kumar', phone: '', email: '', employees: 40, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Growing premium hotel brand (2+ units). Hiring Unit HR Manager to manage HR ops + payroll inputs across hotels. Hospitality payroll with shift allowances, OT, F&B staff rotas.' }], lastContacted: '', createdAt: '2026-06-09' },
+  { id: 'L053', company: 'Kannu Ki Chai Pvt Ltd', industry: 'Hospitality', area: 'Pune', contact: 'Swapnil Shikarkhane', phone: '', email: '', employees: 50, status: 'new', source: 'LinkedIn', notes: [{ date: '2026-06-09', text: '✅ Growing tea/restaurant chain. Urgently hiring HR Manager (2 positions) + HR Recruitment Manager. Restaurant chain = high staff turnover, complex attendance, multiple outlets. Classic payroll headaches.' }], lastContacted: '', createdAt: '2026-06-09' },
+];
+
+const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'demo', 'negotiating', 'won', 'lost'];
+const STATUS_LABELS = {
+  new: 'New', contacted: 'Contacted', qualified: 'Qualified',
+  demo: 'Demo Scheduled', negotiating: 'Negotiating', won: 'Closed Won', lost: 'Closed Lost'
+};
+const INDUSTRIES = ['All', 'Manufacturing', 'Hospitality', 'Healthcare', 'IT/Software', 'Pharmaceutical', 'Food Processing', 'HR Services', 'Education'];
+const SOURCES = ['LinkedIn', 'Web Search', 'HR Directory', 'Google Maps', 'Referral', 'Website'];
+
+function getInitials(name) {
+  if (!name) return '?';
+  return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+function avatarColor(name) {
+  const colors = ['#10b981','#3b82f6','#8b5cf6','#f59e0b','#ef4444','#06b6d4','#ec4899','#84cc16'];
+  let hash = 0;
+  for (let i = 0; i < (name||'').length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return colors[Math.abs(hash) % colors.length];
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// ─── Icons (inline SVG) ────────────────────────────────────────────────
+const Icon = { 
+  search: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>,
+  plus: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>,
+  download: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>,
+  phone: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+  mail: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
+  map: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+  users: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  chevronDown: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>,
+  close: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+  note: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>,
+  arrowUp: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+  target: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+};
+
+// ─── Main App ──────────────────────────────────────────────────────────
+function App() {
+  const [leads, setLeads] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('payrollhq_leads');
+      return saved ? JSON.parse(saved) : INITIAL_LEADS;
+    } catch { return INITIAL_LEADS; }
+  });
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [industryFilter, setIndustryFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showDetail, setShowDetail] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sortDir, setSortDir] = useState('desc');
+  const perPage = 15;
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  // Save to session storage
+  useEffect(() => {
+    try { sessionStorage.setItem('payrollhq_leads', JSON.stringify(leads)); } catch {}
+  }, [leads]);
+
+  // Filters & sorting
+  const filtered = useMemo(() => {
+    let result = [...leads];
+    if (search) {
+      const q = search.toLowerCase();
+      result = result.filter(l =>
+        l.company.toLowerCase().includes(q) ||
+        l.contact.toLowerCase().includes(q) ||
+        l.industry.toLowerCase().includes(q) ||
+        l.area.toLowerCase().includes(q) ||
+        l.email.toLowerCase().includes(q)
+      );
+    }
+    if (statusFilter !== 'all') result = result.filter(l => l.status === statusFilter);
+    if (industryFilter !== 'All') result = result.filter(l => l.industry.includes(industryFilter));
+    
+    result.sort((a, b) => {
+      let va = a[sortBy] || '', vb = b[sortBy] || '';
+      if (sortBy === 'employees') { va = va || 0; vb = vb || 0; }
+      if (typeof va === 'string') va = va.toLowerCase();
+      if (typeof vb === 'string') vb = vb.toLowerCase();
+      if (va < vb) return sortDir === 'asc' ? -1 : 1;
+      if (va > vb) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return result;
+  }, [leads, search, statusFilter, industryFilter, sortBy, sortDir]);
+
+  const totalPages = Math.ceil(filtered.length / perPage);
+  const paged = filtered.slice((page - 1) * perPage, page * perPage);
+
+  useEffect(() => { setPage(1); }, [search, statusFilter, industryFilter]);
+
+  const stats = useMemo(() => ({
+    total: leads.length,
+    new: leads.filter(l => l.status === 'new').length,
+    contacted: leads.filter(l => ['contacted','qualified','demo','negotiating'].includes(l.status)).length,
+    won: leads.filter(l => l.status === 'won').length,
+  }), [leads]);
+
+  const toggleSort = (field) => {
+    if (sortBy === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortBy(field); setSortDir('asc'); }
+  };
+
+  const addLead = (data) => {
+    const newLead = {
+      ...data,
+      id: 'L' + String(leads.length + 1).padStart(3, '0'),
+      notes: [],
+      createdAt: new Date().toISOString().slice(0, 10),
+      lastContacted: '',
+    };
+    setLeads(prev => [newLead, ...prev]);
+    setShowAddModal(false);
+    showToast('Lead added successfully!');
+  };
+
+  const updateLead = (id, updates) => {
+    setLeads(prev => prev.map(l => l.id === id ? { ...l, ...updates } : l));
+    setShowDetail(prev => prev ? { ...prev, ...updates } : null);
+    showToast('Lead updated!');
+  };
+
+  const addNote = (id, text) => {
+    const note = { date: new Date().toISOString().slice(0, 10), text };
+    setLeads(prev => prev.map(l =>
+      l.id === id ? { ...l, notes: [...(l.notes || []), note], lastContacted: note.date } : l
+    ));
+    if (showDetail?.id === id) {
+      setShowDetail(prev => ({
+        ...prev,
+        notes: [...(prev.notes || []), note],
+        lastContacted: note.date
+      }));
+    }
+    showToast('Note added!');
+  };
+
+  const deleteLead = (id) => {
+    if (!confirm('Delete this lead?')) return;
+    setLeads(prev => prev.filter(l => l.id !== id));
+    setShowDetail(null);
+    showToast('Lead deleted.');
+  };
+
+  const exportCSV = () => {
+    const headers = ['Company','Industry','Area','Contact Person','Phone','Email','Employees','Status','Source','Notes','Last Contacted','Created'];
+    const rows = leads.map(l => [
+      l.company, l.industry, l.area, l.contact, l.phone, l.email, l.employees,
+      STATUS_LABELS[l.status] || l.status, l.source,
+      (l.notes||[]).map(n => n.text).join('; '),
+      l.lastContacted, l.createdAt
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${(v||'').replace(/"/g,'""')}"`).join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `PayrollHQ_Leads_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('CSV exported!');
+  };
+
+  const quickStatusUpdate = (id, status) => {
+    setLeads(prev => prev.map(l =>
+      l.id === id ? { ...l, status, lastContacted: new Date().toISOString().slice(0,10) } : l
+    ));
+    showToast(`Lead moved to "${STATUS_LABELS[status]}"`);
+  };
+
+  // ─── Render ──────────────────────────────────────────────────────────
+  return (
+    <div>
+      {/* Header */}
+      <header className="app-header">
+        <div style={{display:'flex', alignItems:'center', gap:12}}>
+          <h1><span>PayrollHQ</span> Lead Engine</h1>
+          <span className="header-badge">v1.0</span>
+        </div>
+        <div className="header-actions">
+          <div className="header-stats">
+            <span><span className="header-stat-value">{stats.total}</span> Leads</span>
+            <span><span className="header-stat-value" style={{color:'var(--accent)'}}>{stats.new}</span> New</span>
+            <span><span className="header-stat-value" style={{color:'var(--warning)'}}>{stats.contacted}</span> Active</span>
+          </div>
+          <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>
+            <Icon.plus /> Add Lead
+          </button>
+          <button className="btn btn-secondary" onClick={exportCSV}>
+            <Icon.download /> Export
+          </button>
+        </div>
+      </header>
+
+      <div className="main-content">
+        {/* Stats */}
+        <div className="stats-bar">
+          <div className="stat-card accent">
+            <div className="label">Total Leads</div>
+            <div className="value">{stats.total}</div>
+            <div className="sub">In your pipeline</div>
+          </div>
+          <div className="stat-card info">
+            <div className="label">New</div>
+            <div className="value">{stats.new}</div>
+            <div className="sub">Not yet contacted</div>
+          </div>
+          <div className="stat-card warning">
+            <div className="label">Active</div>
+            <div className="value">{stats.contacted}</div>
+            <div className="sub">In conversation</div>
+          </div>
+          <div className="stat-card purple">
+            <div className="label">Manufacturing</div>
+            <div className="value">{leads.filter(l => l.industry.includes('Manufacturing')).length}</div>
+            <div className="sub">Largest segment</div>
+          </div>
+          <div className="stat-card" style={{borderColor: stats.won > 0 ? 'var(--accent)' : 'var(--border)'}}>
+            <div className="label">Closed Won</div>
+            <div className="value" style={{color: stats.won > 0 ? 'var(--accent)' : 'var(--text-muted)'}}>{stats.won}</div>
+            <div className="sub">Converted</div>
+          </div>
+        </div>
+
+        {/* Controls */}
+        <div className="controls-bar">
+          <div className="search-wrapper">
+            <Icon.search />
+            <input
+              type="text"
+              placeholder="Search companies, contacts, industry..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="filter-group">
+            <select
+              className="filter-btn"
+              style={{padding:'8px 14px', background:'var(--bg-input)', borderRadius:'20px'}}
+              value={industryFilter}
+              onChange={e => setIndustryFilter(e.target.value)}
+            >
+              {INDUSTRIES.map(i => <option key={i} value={i}>{i === 'All' ? 'All Industries' : i}</option>)}
+            </select>
+            {['all','new','contacted','qualified','demo','negotiating','won','lost'].map(s => (
+              <button
+                key={s}
+                className={`filter-btn ${statusFilter === s ? 'active' : ''}`}
+                onClick={() => setStatusFilter(s === statusFilter ? 'all' : s)}
+              >
+                {s === 'all' ? 'All' : STATUS_LABELS[s]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="table-wrapper">
+          <div className="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style={{width:'28%'}} onClick={() => toggleSort('company')}>
+                    Company {sortBy === 'company' && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+                  </th>
+                  <th style={{width:'18%'}} onClick={() => toggleSort('contact')}>
+                    Contact {sortBy === 'contact' && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+                  </th>
+                  <th style={{width:'12%'}} onClick={() => toggleSort('employees')}>
+                    Size {sortBy === 'employees' && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+                  </th>
+                  <th style={{width:'12%'}}>Status</th>
+                  <th style={{width:'12%'}}>Source</th>
+                  <th style={{width:'10%'}} onClick={() => toggleSort('lastContacted')}>
+                    Contacted {sortBy === 'lastContacted' && (sortDir === 'asc' ? ' ↑' : ' ↓')}
+                  </th>
+                  <th style={{width:'8%'}}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.length === 0 ? (
+                  <tr><td colSpan="7">
+                    <div className="empty-state">
+                      <div className="icon"><Icon.target /></div>
+                      <h3>No leads found</h3>
+                      <p>Try adjusting your filters or add a new lead to get started.</p>
+                    </div>
+                  </td></tr>
+                ) : paged.map(lead => (
+                  <tr key={lead.id} style={{cursor:'pointer'}} onClick={() => setShowDetail(lead)}>
+                    <td>
+                      <div className="company-cell">
+                        <div className="company-avatar" style={{background: avatarColor(lead.company) + '22', color: avatarColor(lead.company)}}>
+                          {getInitials(lead.company)}
+                        </div>
+                        <div>
+                          <div className="company-name">{lead.company}</div>
+                          <div className="company-industry">{lead.industry} · {lead.area}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="contact-info">
+                        <span className="name">{lead.contact || '—'}</span>
+                        {lead.email && <span className="detail">{lead.email}</span>}
+                        {lead.phone && <span className="detail">{lead.phone}</span>}
+                      </div>
+                    </td>
+                    <td>
+                      <span className="font-mono" style={{color:'var(--text-secondary)', fontWeight:500}}>
+                        {lead.employees ? lead.employees.toLocaleString() : '—'}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={`badge badge-${lead.status}`}>
+                        {STATUS_LABELS[lead.status] || lead.status}
+                      </span>
+                    </td>
+                    <td><span className="source-badge">{lead.source}</span></td>
+                    <td>
+                      <span className="text-sm" style={{color:'var(--text-muted)'}}>
+                        {lead.lastContacted ? formatDate(lead.lastContacted) : 'Never'}
+                      </span>
+                    </td>
+                    <td>
+                      <div style={{display:'flex', gap:2}} onClick={e => e.stopPropagation()}>
+                        <select
+                          className="action-btn"
+                          style={{fontSize:'0.7857rem', border:'1px solid var(--border)', borderRadius:'4px', padding:'2px 6px', background:'transparent', color:'var(--text-secondary)'}}
+                          value=""
+                          onChange={e => { if (e.target.value) { quickStatusUpdate(lead.id, e.target.value); e.target.value = ''; }}}
+                        >
+                          <option value="">Move to...</option>
+                          {LEAD_STATUSES.filter(s => s !== lead.status).map(s => (
+                            <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {totalPages > 1 && (
+            <div className="pagination">
+              <span>Showing {(page-1)*perPage+1}–{Math.min(page*perPage, filtered.length)} of {filtered.length}</span>
+              <div className="pagination-btns">
+                {Array.from({length: totalPages}, (_, i) => (
+                  <button key={i} className={`pg-btn ${page === i+1 ? 'active' : ''}`} onClick={() => setPage(i+1)}>
+                    {i+1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Add Lead Modal */}
+      {showAddModal && (
+        <AddLeadModal
+          onClose={() => setShowAddModal(false)}
+          onSave={addLead}
+        />
+      )}
+
+      {/* Detail Modal */}
+      {showDetail && (
+        <LeadDetail
+          lead={showDetail}
+          onClose={() => setShowDetail(null)}
+          onUpdate={updateLead}
+          onAddNote={addNote}
+          onDelete={deleteLead}
+        />
+      )}
+
+      {/* Toast */}
+      {toast && <div className="toast"><span className="toast-icon">✓</span> {toast}</div>}
+    </div>
+  );
+}
+
+// ─── Add Lead Modal ────────────────────────────────────────────────────
+function AddLeadModal({ onClose, onSave }) {
+  const [form, setForm] = useState({
+    company: '', industry: 'Manufacturing', area: '', contact: '',
+    phone: '', email: '', employees: '', status: 'new', source: 'Web Search'
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.company.trim()) return alert('Company name is required');
+    onSave({
+      ...form,
+      employees: parseInt(form.employees) || 0,
+    });
+  };
+
+  const update = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h2>Add New Lead</h2>
+          <button className="modal-close" onClick={onClose}><Icon.close /></button>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="modal-body">
+            <div className="form-grid">
+              <div className="form-group">
+                <label>Company Name *</label>
+                <input
+                  placeholder="e.g. Acme Industries"
+                  value={form.company}
+                  onChange={e => update('company', e.target.value)}
+                  autoFocus
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label>Industry</label>
+                <select value={form.industry} onChange={e => update('industry', e.target.value)}>
+                  <option>Manufacturing</option>
+                  <option>Hospitality/Restaurant</option>
+                  <option>Healthcare</option>
+                  <option>IT/Software</option>
+                  <option>Pharmaceutical</option>
+                  <option>Food Processing</option>
+                  <option>Education</option>
+                  <option>HR Services</option>
+                  <option>Retail</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div className="form-group">
+                <label>Area / Location</label>
+                <input
+                  placeholder="e.g. Hinjewadi, Pune"
+                  value={form.area}
+                  onChange={e => update('area', e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Est. Employees</label>
+                <input
+                  type="number" min="1" step="1"
+                  placeholder="e.g. 50"
+                  value={form.employees}
+                  onChange={e => update('employees', e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Contact Person</label>
+                <input
+                  placeholder="Full name"
+                  value={form.contact}
+                  onChange={e => update('contact', e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Phone</label>
+                <input
+                  placeholder="+91 98XXXXXXXX"
+                  value={form.phone}
+                  onChange={e => update('phone', e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Email</label>
+                <input
+                  type="email"
+                  placeholder="name@company.com"
+                  value={form.email}
+                  onChange={e => update('email', e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label>Status</label>
+                <select value={form.status} onChange={e => update('status', e.target.value)}>
+                  <option value="new">New</option>
+                  <option value="contacted">Contacted</option>
+                  <option value="qualified">Qualified</option>
+                  <option value="demo">Demo Scheduled</option>
+                  <option value="negotiating">Negotiating</option>
+                </select>
+              </div>
+              <div className="form-group full">
+                <label>Source</label>
+                <select value={form.source} onChange={e => update('source', e.target.value)}>
+                  {SOURCES.map(s => <option key={s}>{s}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="modal-footer">
+            <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+            <button type="submit" className="btn btn-primary"><Icon.plus /> Add Lead</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ─── Lead Detail Modal ─────────────────────────────────────────────────
+function LeadDetail({ lead, onClose, onUpdate, onAddNote, onDelete }) {
+  const [noteText, setNoteText] = useState('');
+  const statusColors = {
+    new: '#60a5fa', contacted: '#fbbf24', qualified: '#a78bfa',
+    demo: '#34d399', negotiating: '#fb923c', won: '#10b981', lost: '#f87171'
+  };
+
+  const handleStatusChange = (e) => {
+    onUpdate(lead.id, { status: e.target.value, lastContacted: new Date().toISOString().slice(0,10) });
+  };
+
+  const handleNoteSubmit = (e) => {
+    e.preventDefault();
+    if (!noteText.trim()) return;
+    onAddNote(lead.id, noteText.trim());
+    setNoteText('');
+  };
+
+  const handleDelete = () => {
+    onDelete(lead.id);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()} style={{maxWidth:'650px'}}>
+        <div className="modal-header">
+          <div style={{display:'flex', alignItems:'center', gap:12}}>
+            <div className="company-avatar" style={{background: avatarColor(lead.company) + '22', color: avatarColor(lead.company), width:40, height:40, fontSize:'1rem'}}>
+              {getInitials(lead.company)}
+            </div>
+            <div>
+              <h2>{lead.company}</h2>
+              <span style={{fontSize:'0.857rem', color:'var(--text-secondary)'}}>{lead.industry}</span>
+            </div>
+          </div>
+          <button className="modal-close" onClick={onClose}><Icon.close /></button>
+        </div>
+        <div className="modal-body">
+          {/* Quick Status */}
+          <div className="detail-section">
+            <div style={{display:'flex', alignItems:'center', gap:12, marginBottom:16, flexWrap:'wrap'}}>
+              <div style={{display:'flex', alignItems:'center', gap:8}}>
+                <span style={{fontSize:'0.857rem', color:'var(--text-muted)'}}>Status:</span>
+                <select
+                  style={{
+                    padding:'6px 28px 6px 12px', borderRadius:'20px',
+                    border:'1px solid ' + (statusColors[lead.status] || 'var(--border)'),
+                    background: (statusColors[lead.status] || '#333') + '22',
+                    color: statusColors[lead.status] || '#fff',
+                    fontWeight:600, fontSize:'0.857rem',
+                    fontFamily:'var(--font)',
+                    cursor:'pointer', outline:'none',
+                    appearance:'none',
+                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${encodeURIComponent(statusColors[lead.status] || '#fff')}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
+                    backgroundRepeat: 'no-repeat',
+                    backgroundPosition: 'right 8px center',
+                  }}
+                  value={lead.status}
+                  onChange={handleStatusChange}
+                >
+                  {LEAD_STATUSES.map(s => (
+                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                  ))}
+                </select>
+              </div>
+              <span style={{fontSize:'0.857rem', color:'var(--text-muted)'}}>
+                Source: <strong>{lead.source}</strong>
+              </span>
+              <span style={{fontSize:'0.857rem', color:'var(--text-muted)'}}>
+                Created: {formatDate(lead.createdAt)}
+              </span>
+            </div>
+          </div>
+
+          {/* Details */}
+          <div className="detail-section">
+            <h3>Contact Information</h3>
+            <div className="detail-grid">
+              <div className="detail-item">
+                <div className="label">Contact Person</div>
+                <div className="value">{lead.contact || '—'}</div>
+              </div>
+              <div className="detail-item">
+                <div className="label">Phone</div>
+                <div className="value">{lead.phone || '—'}</div>
+              </div>
+              <div className="detail-item">
+                <div className="label">Email</div>
+                <div className="value">
+                  {lead.email ? (
+                    <a href={`mailto:${lead.email}`} style={{color:'var(--accent)', textDecoration:'none'}}>
+                      {lead.email}
+                    </a>
+                  ) : '—'}
+                </div>
+              </div>
+              <div className="detail-item">
+                <div className="label">Location</div>
+                <div className="value">{lead.area || '—'}</div>
+              </div>
+              <div className="detail-item">
+                <div className="label">Employees</div>
+                <div className="value">{lead.employees ? lead.employees.toLocaleString() : '—'}</div>
+              </div>
+              <div className="detail-item">
+                <div className="label">Last Contacted</div>
+                <div className="value">{lead.lastContacted ? formatDate(lead.lastContacted) : 'Never'}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Notes */}
+          <div className="detail-section">
+            <h3>Notes & Activity</h3>
+            <div className="notes-list">
+              {(lead.notes || []).length === 0 ? (
+                <div style={{fontSize:'0.857rem', color:'var(--text-muted)', padding:'8px 0'}}>
+                  No notes yet. Add the first note below.
+                </div>
+              ) : (
+                [...(lead.notes || [])].reverse().map((n, i) => (
+                  <div key={i} className="note-item">
+                    <div className="note-header">
+                      <span>{formatDate(n.date)}</span>
+                    </div>
+                    <div className="note-text">{n.text}</div>
+                  </div>
+                ))
+              )}
+            </div>
+            <form className="add-note-form" onSubmit={handleNoteSubmit}>
+              <input
+                placeholder="Add a note about this lead..."
+                value={noteText}
+                onChange={e => setNoteText(e.target.value)}
+              />
+              <button type="submit" className="btn btn-primary btn-sm">Add</button>
+            </form>
+          </div>
+        </div>
+        <div className="modal-footer" style={{justifyContent:'space-between'}}>
+          <button className="btn btn-danger btn-sm" onClick={handleDelete}>
+            Delete Lead
+          </button>
+          <div style={{display:'flex', gap:8}}>
+            {lead.email && (
+              <a href={`mailto:${lead.email}?subject=PayrollHQ%20-%20Employee%20Attendance%20%26%20Payroll%20Software&body=Hi%20${encodeURIComponent(lead.contact || 'there')}%2C%0A%0AI%20came%20across%20your%20company%20and%20thought%20you%20might%20be%20interested%20in%20PayrollHQ...`} className="btn btn-secondary btn-sm" target="_blank">
+                <Icon.mail /> Send Email
+              </a>
+            )}
+            <button className="btn btn-secondary btn-sm" onClick={onClose}>Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Bootstrap ─────────────────────────────────────────────────────────
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://payrollhq.com/sitemap.xml
